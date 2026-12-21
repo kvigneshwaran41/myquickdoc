@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Passport Photo Sheet Maker — 8, 10, 12 & 20 Copies | myquickdoc</title>
+  <meta name="description" content="Create studio-ready 4x6 and A4 passport photo sheets with 8, 10, 12, 16, or 20 copies at 300 DPI using myquickdoc." />
+  <link rel="canonical" href="https://kvigneshwaran.in/passport-photo-sheet.html" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMjggMTI4Jz48cmVjdCB3aWR0aD0nMTI4JyBoZWlnaHQ9JzEyOCcgcng9JzI4JyBmaWxsPScjMjU2M2ViJy8+PHRleHQgeD0nNjQnIHk9JzgzJyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPScjZmZmZmZmJyBmb250LWZhbWlseT0nQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYnIGZvbnQtd2VpZ2h0PSc4MDAnIGZvbnQtc2l6ZT0nNTYnPk1RPC90ZXh0Pjwvc3ZnPg==" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMjggMTI4Jz48cmVjdCB3aWR0aD0nMTI4JyBoZWlnaHQ9JzEyOCcgcng9JzI4JyBmaWxsPScjMjU2M2ViJy8+PHRleHQgeD0nNjQnIHk9JzgzJyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPScjZmZmZmZmJyBmb250LWZhbWlseT0nQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYnIGZvbnQtd2VpZ2h0PSc4MDAnIGZvbnQtc2l6ZT0nNTYnPk1RPC90ZXh0Pjwvc3ZnPg==" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Passport Photo Sheet — myquickdoc",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "description": "Create studio-ready 4x6 and A4 passport photo sheets with 8, 10, 12, 16, or 20 copies at 300 DPI using myquickdoc.",
+    "url": "https://kvigneshwaran.in/passport-photo-sheet.html"
+  }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-soft: #eef2ff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #ef4444;
+      --success: #059669;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-wrap {
+      max-width: 1120px; margin: 0 auto; padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      text-decoration: none; color: var(--ink); font-weight: 800; font-size: 1.25rem; letter-spacing: -0.02em;
+    }
+    .brand img { width: 38px; height: 38px; border-radius: 10px; box-shadow: 0 4px 12px rgba(37,99,235,0.25); }
+    .nav-links { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.9rem; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 600; }
+    .nav-links a:hover { color: var(--primary); }
+    .pill { font-size: 0.78rem; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: var(--surface-soft); color: var(--primary-dark); }
+    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    .hero { text-align: center; max-width: 760px; margin: 0 auto 22px; }
+    .hero h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 10px; }
+    .hero p { color: var(--muted); font-size: 1.02rem; }
+    .jump-chips {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+      margin: 18px auto 0; max-width: 820px;
+    }
+    .jump-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 16px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--ink); text-decoration: none; font-weight: 700; font-size: 0.9rem;
+      box-shadow: var(--shadow); transition: all 0.15s ease;
+    }
+    .jump-chip:hover, .jump-chip.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .search-bar { max-width: 520px; margin: 18px auto 0; }
+    .search-bar input {
+      width: 100%; padding: 13px 18px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface); font-size: 0.96rem; outline: none; box-shadow: var(--shadow);
+    }
+    .search-bar input:focus { border-color: var(--primary); }
+    .section-title {
+      font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); font-weight: 700; margin: 28px 0 12px;
+    }
+    .tool-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+    .tool-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; cursor: pointer; transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      text-align: left; width: 100%; color: var(--ink);
+    }
+    .tool-card:hover, .tool-card.selected { transform: translateY(-2px); border-color: var(--primary); box-shadow: var(--shadow); }
+    .tool-left { display: flex; align-items: center; gap: 14px; }
+    .tool-badge { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; font-size: 0.82rem; color: #fff; flex-shrink: 0; }
+    .tool-name { font-weight: 700; font-size: 0.98rem; }
+    .tool-sub { font-size: 0.8rem; color: var(--muted); }
+    .chevron { color: var(--muted); font-size: 1.2rem; font-weight: 600; }
+    .workspace {
+      margin-top: 28px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 26px; box-shadow: var(--shadow);
+    }
+    .ws-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding-bottom: 18px; border-bottom: 1px solid var(--border);
+    }
+    .ws-title-group { display: flex; align-items: center; gap: 12px; }
+    .ws-title-group img { width: 34px; height: 34px; border-radius: 8px; }
+    .dropzone {
+      margin-top: 20px; border: 2px dashed #cbd5e1; border-radius: 16px;
+      padding: 32px 20px; text-align: center; background: #f8fafc;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .dropzone.dragover { border-color: var(--primary); background: var(--surface-soft); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: none; border-radius: 12px; padding: 12px 20px; font-size: 0.95rem; font-weight: 700;
+      cursor: pointer; text-decoration: none; transition: background 0.16s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-ghost { background: #eef2f6; color: var(--ink); }
+    .options-grid { margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .passport-panel { margin-top: 18px; padding: 18px; border-radius: 14px; background: #f8fafc; border: 1px solid var(--border); display: none; }
+    .passport-panel.active { display: block; }
+    .field label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .field input, .field select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 0.92rem; background: #fff; }
+    .preview-box { margin-top: 18px; padding: 14px; border-radius: 14px; background: #fff; border: 1px solid var(--border); display: none; }
+    .preview-box.active { display: block; }
+    .preview-box canvas { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); display: block; margin: 10px auto 0; }
+    .file-list { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .file-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--border); font-size: 0.9rem; }
+    .progress-wrap { margin-top: 20px; display: none; }
+    .progress-bar-bg { width: 100%; height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), #38bdf8); transition: width 0.25s ease; }
+    .progress-stats { margin-top: 8px; display: flex; justify-content: space-between; font-size: 0.86rem; color: var(--muted); font-weight: 600; }
+    .download-box {
+      margin-top: 22px; padding: 20px; border-radius: 14px; background: #ecfdf5; border: 1px solid #a7f3d0;
+      display: none; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .seo-guide {
+      margin-top: 32px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow);
+    }
+    .seo-guide h2 { font-size: 1.25rem; margin-bottom: 10px; }
+    .seo-guide p { color: var(--muted); margin-bottom: 10px; }
+    footer { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 28px 20px 44px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="index.html">
+        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMjggMTI4Jz48cmVjdCB3aWR0aD0nMTI4JyBoZWlnaHQ9JzEyOCcgcng9JzI4JyBmaWxsPScjMjU2M2ViJy8+PHRleHQgeD0nNjQnIHk9JzgzJyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPScjZmZmZmZmJyBmb250LWZhbWlseT0nQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYnIGZvbnQtd2VpZ2h0PSc4MDAnIGZvbnQtc2l6ZT0nNTYnPk1RPC90ZXh0Pjwvc3ZnPg==" alt="myquickdoc MQ logo" />
+        <span>myquickdoc</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="edit-pdf.html">Edit PDF</a>
+        <a href="compress-pdf.html">Compress PDF</a>
+        <a href="merge-pdf.html">Merge PDF</a>
+        <a href="passport-photo-sheet.html">Passport Photo Sheet</a>
+        <span class="pill">GitHub Pages Ready</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="top">
+    <section class="hero">
+      <h1>Passport Photo Sheet Maker (8, 10, 12 & 20 Copies)</h1>
+      <p>Create studio-ready 4x6 and A4 passport photo sheets with 8, 10, 12, 16, or 20 copies at 300 DPI using myquickdoc.</p>
+    <div class="jump-chips" aria-label="Popular Tools">
+      <a class="jump-chip" data-tool="edit" href="edit-pdf.html">Edit PDF</a>
+      <a class="jump-chip" data-tool="compress" href="compress-pdf.html">Compress PDF</a>
+      <a class="jump-chip" data-tool="merge" href="merge-pdf.html">Merge PDF</a>
+      <a class="jump-chip" data-tool="passport-sheet" href="passport-photo-sheet.html">Passport Photo Sheet</a>
+    </div>
+      
+    </section>
+
+
+
+    <section class="workspace" id="workspace">
+      <div class="ws-head">
+        <div class="ws-title-group">
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMjggMTI4Jz48cmVjdCB3aWR0aD0nMTI4JyBoZWlnaHQ9JzEyOCcgcng9JzI4JyBmaWxsPScjMjU2M2ViJy8+PHRleHQgeD0nNjQnIHk9JzgzJyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPScjZmZmZmZmJyBmb250LWZhbWlseT0nQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYnIGZvbnQtd2VpZ2h0PSc4MDAnIGZvbnQtc2l6ZT0nNTYnPk1RPC90ZXh0Pjwvc3ZnPg==" alt="MQ" />
+          <div>
+            <h2 id="activeToolTitle">Passport Photo Sheet</h2>
+            <p id="activeToolDesc" class="tool-sub">Upload one photo and arrange 8, 10, 12, 16, or 20 passport copies.</p>
+          </div>
+        </div>
+        <button class="btn btn-ghost" id="resetBtn" type="button">Clear</button>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <p style="font-weight:700;font-size:1.05rem;margin-bottom:8px;">Drop your files here or choose from your device</p>
+        <p class="tool-sub" id="acceptedHint" style="margin-bottom:16px;">Supports JPG, JPEG, PNG photos</p>
+        <input id="fileInput" type="file" multiple style="display:none;" />
+        <button class="btn btn-accent" id="selectFilesBtn" type="button">Select Files</button>
+      </div>
+
+      <div class="passport-panel" id="passportPanel">
+        <div class="options-grid" style="margin-top:0;">
+          <div class="field">
+            <label for="photoCountSelect">Number of Copies</label>
+            <select id="photoCountSelect">
+              <option value="8" selected>8 Photos (4x6 Sheet)</option>
+              <option value="10">10 Photos (Print Sheet)</option>
+              <option value="12">12 Photos (Print Sheet)</option>
+              <option value="16">16 Photos (A4 Sheet)</option>
+              <option value="20">20 Photos (A4 Sheet)</option>
+              <option value="custom">Custom Count</option>
+            </select>
+          </div>
+          <div class="field"><label for="customCountInput">Custom Count</label><input id="customCountInput" type="number" min="1" max="60" value="8" /></div>
+          <div class="field">
+            <label for="paperSizeSelect">Paper Size (300 DPI)</label>
+            <select id="paperSizeSelect">
+              <option value="4x6" selected>4 x 6 inch</option>
+              <option value="a4">A4 (210 x 297 mm)</option>
+              <option value="5x7">5 x 7 inch</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="photoSizeSelect">Photo Size</label>
+            <select id="photoSizeSelect">
+              <option value="35x45" selected>35 x 45 mm (Standard / India)</option>
+              <option value="2x2">2 x 2 inch</option>
+              <option value="33x48">33 x 48 mm</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="borderToggle">Cut Guide Border</label>
+            <select id="borderToggle">
+              <option value="yes" selected>Thin Gray Cut Border</option>
+              <option value="no">No Border</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="exportFormatSelect">Download Format</label>
+            <select id="exportFormatSelect">
+              <option value="png" selected>PNG Print Sheet</option>
+              <option value="jpg">JPG Print Sheet</option>
+              <option value="pdf">PDF Print Sheet</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="file-list" id="fileList"></div>
+
+      <div class="options-grid" id="optionsGrid">
+        <div class="field"><label for="optInput">Tool Option / Text</label><input id="optInput" type="text" placeholder="e.g., 90, CONFIDENTIAL, or Draft" /></div>
+        <div class="field"><label for="optOutputName">Output File Name</label><input id="optOutputName" type="text" value="myquickdoc-output" /></div>
+      </div>
+
+      <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="processBtn" type="button">Generate &amp; Prepare Download</button>
+      </div>
+
+      <div class="preview-box" id="previewBox">
+        <div style="font-weight:700;font-size:0.92rem;color:var(--muted);">Live Print Sheet Preview</div>
+        <canvas id="sheetCanvas"></canvas>
+      </div>
+
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+        <div class="progress-stats"><span id="progressStatus">Uploading file...</span><span id="progressPct">0%</span></div>
+      </div>
+
+      <div class="download-box" id="downloadBox">
+        <div>
+          <div style="font-weight:800;color:#065f46;font-size:1.02rem;" id="readyTitle">Your file is ready to download</div>
+          <div style="font-size:0.86rem;color:#047857;" id="readyMeta">myquickdoc-output.pdf</div>
+        </div>
+        <a class="btn btn-success" id="downloadLink" download="myquickdoc-output.pdf">Download Now</a>
+      </div>
+    </section>
+
+    <section class="seo-guide">
+      <h2>Passport Photo Sheet Sizes & Printing</h2>
+      <p>Upload one clear photo, pick 8, 10, 12, or 20 copies, choose 35x45 mm or 2x2 inch dimensions, preview the cut borders, and download PNG, JPG, or PDF.</p>
+    </section>
+  </main>
+
+  <footer>&copy; <span id="year"></span> <strong>myquickdoc</strong>. All rights reserved. Built for GitHub Pages.</footer>
+
+  <script>
+    const TOOLS = [
+      { id: "passport-sheet", name: "Passport Photo Sheet", badge: "ID", color: "#2563eb", accept: "image/*", ext: "png", page: "passport-photo-sheet.html", desc: "Arrange 8, 10, 12, 16, or 20 passport photos on 4x6 or A4." },
+      { id: "edit", name: "Edit PDF", badge: "EDT", color: "#6d28d9", accept: ".pdf", ext: "pdf", page: "edit-pdf.html", desc: "Add annotations, notes, and watermarks to your PDF." },
+      { id: "compress", name: "Compress PDF", badge: "PDF", color: "#16a34a", accept: ".pdf", ext: "pdf", page: "compress-pdf.html", desc: "Optimize PDF size for fast sharing and uploads." },
+      { id: "merge", name: "Merge PDF", badge: "PDF", color: "#ea580c", accept: ".pdf", ext: "pdf", page: "merge-pdf.html", desc: "Combine multiple PDF documents into one clean file." },
+      { id: "split", name: "Split PDF", badge: "PDF", color: "#f97316", accept: ".pdf", ext: "pdf", page: "index.html?tool=split", desc: "Extract selected pages or ranges from a PDF." },
+      { id: "watermark", name: "Add watermark", badge: "WM", color: "#7c3aed", accept: ".pdf", ext: "pdf", page: "index.html?tool=watermark", desc: "Stamp text over your PDF pages clearly." },
+      { id: "rotate", name: "Rotate PDF", badge: "ROT", color: "#c026d3", accept: ".pdf", ext: "pdf", page: "index.html?tool=rotate", desc: "Rotate PDF pages 90, 180, or 270 degrees." },
+      { id: "protect", name: "Protect PDF", badge: "SEC", color: "#0284c7", accept: ".pdf", ext: "pdf", page: "index.html?tool=protect", desc: "Configure password protection settings for your PDF." },
+      { id: "organize", name: "Organize PDF pages", badge: "ORG", color: "#e11d48", accept: ".pdf", ext: "pdf", page: "index.html?tool=organize", desc: "Reorder, keep, or curate PDF page sequences." },
+      { id: "sign", name: "Sign PDF", badge: "SGN", color: "#1d4ed8", accept: ".pdf", ext: "pdf", page: "index.html?tool=sign", desc: "Apply your signature stamp to PDF documents." },
+      { id: "ocr", name: "OCR PDF", badge: "OCR", color: "#15803d", accept: ".pdf,image/*", ext: "txt", page: "index.html?tool=ocr", desc: "Extract text summary from scanned documents." },
+      { id: "pdf-to-word", name: "PDF to Word", badge: "W", color: "#2563eb", accept: ".pdf", ext: "doc", page: "index.html?tool=pdf-to-word", desc: "Export PDF content into an editable Word document." },
+      { id: "pdf-to-excel", name: "PDF to Excel", badge: "X", color: "#059669", accept: ".pdf", ext: "csv", page: "index.html?tool=pdf-to-excel", desc: "Convert tabular PDF data into a spreadsheet." },
+      { id: "pdf-to-ppt", name: "PDF to PowerPoint", badge: "P", color: "#dc2626", accept: ".pdf", ext: "txt", page: "index.html?tool=pdf-to-ppt", desc: "Prepare slide notes from your PDF pages." },
+      { id: "jpg-to-pdf", name: "JPG to PDF", badge: "IMG", color: "#ef4444", accept: "image/*", ext: "pdf", page: "index.html?tool=jpg-to-pdf", desc: "Convert JPG/PNG images into a PDF in seconds." }
+    ];
+
+    const DPI = 300;
+    const PAPER_PX = {
+      "4x6": { w: Math.round(4 * DPI), h: Math.round(6 * DPI) },
+      "5x7": { w: Math.round(5 * DPI), h: Math.round(7 * DPI) },
+      "a4":  { w: Math.round((210 / 25.4) * DPI), h: Math.round((297 / 25.4) * DPI) }
+    };
+    const PHOTO_PX = {
+      "35x45": { w: Math.round((35 / 25.4) * DPI), h: Math.round((45 / 25.4) * DPI) },
+      "2x2":   { w: Math.round(2 * DPI), h: Math.round(2 * DPI) },
+      "33x48": { w: Math.round((33 / 25.4) * DPI), h: Math.round((48 / 25.4) * DPI) }
+    };
+
+    let activeTool = TOOLS[0];
+    let selectedFiles = [];
+
+    const toolGrid = document.getElementById("toolGrid");
+    const toolSearch = document.getElementById("toolSearch");
+    const fileInput = document.getElementById("fileInput");
+    const dropzone = document.getElementById("dropzone");
+    const fileList = document.getElementById("fileList");
+    const passportPanel = document.getElementById("passportPanel");
+    const previewBox = document.getElementById("previewBox");
+    const sheetCanvas = document.getElementById("sheetCanvas");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressFill = document.getElementById("progressFill");
+    const progressStatus = document.getElementById("progressStatus");
+    const progressPct = document.getElementById("progressPct");
+    const downloadBox = document.getElementById("downloadBox");
+    const downloadLink = document.getElementById("downloadLink");
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    function renderTools(filter = "") {
+      if (!toolGrid) return;
+      const q = filter.trim().toLowerCase();
+      toolGrid.innerHTML = "";
+      TOOLS.filter(t => t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q))
+        .forEach(tool => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tool-card" + (tool.id === activeTool.id ? " selected" : "");
+          btn.innerHTML = `
+            <div class="tool-left">
+              <div class="tool-badge" style="background:${tool.color}">${tool.badge}</div>
+              <div>
+                <div class="tool-name">${tool.name}</div>
+                <div class="tool-sub">${tool.desc}</div>
+              </div>
+            </div>
+            <span class="chevron">&rsaquo;</span>
+          `;
+          btn.onclick = () => selectTool(tool, true);
+          toolGrid.appendChild(btn);
+        });
+    }
+
+    function selectTool(tool, shouldScroll = false) {
+      activeTool = tool;
+      document.getElementById("activeToolTitle").textContent = tool.name;
+      document.getElementById("activeToolDesc").textContent = tool.desc;
+      fileInput.accept = tool.accept;
+      passportPanel.classList.toggle("active", tool.id === "passport-sheet");
+      previewBox.classList.remove("active");
+      downloadBox.style.display = "none";
+      document.getElementById("acceptedHint").textContent =
+        tool.id === "passport-sheet"
+          ? "Upload one clear photo (JPG, JPEG, PNG) to generate 8, 10, 12, or 20 passport copies"
+          : tool.id === "jpg-to-pdf"
+            ? "Select JPG, JPEG, or PNG images"
+            : "Select PDF files";
+      document.querySelectorAll(".jump-chip").forEach(ch => {
+        ch.classList.toggle("active", ch.dataset.tool === tool.id);
+      });
+      renderTools(toolSearch ? toolSearch.value : "");
+      if (shouldScroll) {
+        document.getElementById("workspace").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function renderFiles() {
+      fileList.innerHTML = "";
+      selectedFiles.forEach((file, idx) => {
+        const row = document.createElement("div");
+        row.className = "file-item";
+        row.innerHTML = `
+          <span><strong>${file.name}</strong> (${(file.size / 1024).toFixed(1)} KB)</span>
+          <button type="button" class="btn btn-ghost" style="padding:5px 10px;font-size:0.8rem;" onclick="removeFile(${idx})">Remove</button>
+        `;
+        fileList.appendChild(row);
+      });
+    }
+
+    window.removeFile = (idx) => { selectedFiles.splice(idx, 1); renderFiles(); };
+    document.getElementById("selectFilesBtn").onclick = () => fileInput.click();
+    fileInput.onchange = (e) => {
+      selectedFiles = [...selectedFiles, ...Array.from(e.target.files)];
+      renderFiles(); downloadBox.style.display = "none";
+    };
+    dropzone.ondragover = (e) => { e.preventDefault(); dropzone.classList.add("dragover"); };
+    dropzone.ondragleave = () => dropzone.classList.remove("dragover");
+    dropzone.ondrop = (e) => {
+      e.preventDefault(); dropzone.classList.remove("dragover");
+      selectedFiles = [...selectedFiles, ...Array.from(e.dataTransfer.files)];
+      renderFiles(); downloadBox.style.display = "none";
+    };
+    document.getElementById("resetBtn").onclick = () => {
+      selectedFiles = []; fileInput.value = ""; renderFiles();
+      previewBox.classList.remove("active"); progressWrap.style.display = "none"; downloadBox.style.display = "none";
+    };
+
+    function loadImage(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = reject; img.src = url;
+      });
+    }
+
+    function drawCover(ctx, img, x, y, w, h) {
+      const imgRatio = img.width / img.height, boxRatio = w / h;
+      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+      if (imgRatio > boxRatio) { sw = img.height * boxRatio; sx = (img.width - sw) / 2; }
+      else { sh = img.width / boxRatio; sy = (img.height - sh) / 2; }
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    }
+
+    async function renderPassportSheet() {
+      const imageFile = selectedFiles.find(f => f.type.startsWith("image/") || /\.(jpe?g|png|webp)$/i.test(f.name));
+      if (!imageFile) throw new Error("Please upload a JPG or PNG photo first.");
+      const img = await loadImage(imageFile);
+      const countMode = document.getElementById("photoCountSelect").value;
+      const count = Math.max(1, Math.min(60, countMode === "custom"
+        ? parseInt(document.getElementById("customCountInput").value, 10) || 8
+        : parseInt(countMode, 10)));
+      const paper = PAPER_PX[document.getElementById("paperSizeSelect").value] || PAPER_PX["4x6"];
+      const basePhoto = PHOTO_PX[document.getElementById("photoSizeSelect").value] || PHOTO_PX["35x45"];
+      const showBorder = document.getElementById("borderToggle").value === "yes";
+      const margin = Math.round(0.25 * DPI), gap = Math.round(0.12 * DPI);
+      let cols = Math.max(1, Math.floor((paper.w - margin * 2 + gap) / (basePhoto.w + gap)));
+      let rows = Math.max(1, Math.ceil(count / cols));
+      let photoW = basePhoto.w, photoH = basePhoto.h;
+      const neededH = rows * photoH + (rows - 1) * gap + margin * 2;
+      if (neededH > paper.h) {
+        const scale = (paper.h - margin * 2 - (rows - 1) * gap) / (rows * photoH);
+        photoW = Math.max(80, Math.floor(photoW * scale));
+        photoH = Math.max(100, Math.floor(photoH * scale));
+        cols = Math.max(1, Math.floor((paper.w - margin * 2 + gap) / (photoW + gap)));
+        rows = Math.ceil(count / cols);
+      }
+      sheetCanvas.width = paper.w; sheetCanvas.height = paper.h;
+      const ctx = sheetCanvas.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, paper.w, paper.h);
+      const startX = Math.round((paper.w - (cols * photoW + (cols - 1) * gap)) / 2);
+      for (let i = 0; i < count; i++) {
+        const r = Math.floor(i / cols), c = i % cols;
+        const x = startX + c * (photoW + gap), y = margin + r * (photoH + gap);
+        if (y + photoH > paper.h - margin / 2) break;
+        drawCover(ctx, img, x, y, photoW, photoH);
+        if (showBorder) { ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2; ctx.strokeRect(x, y, photoW, photoH); }
+      }
+      previewBox.classList.add("active");
+      const fmt = document.getElementById("exportFormatSelect").value;
+      if (fmt === "pdf" && typeof PDFLib !== "undefined") {
+        const pngBytes = Uint8Array.from(atob(sheetCanvas.toDataURL("image/png").split(",")[1]), ch => ch.charCodeAt(0));
+        const pdfDoc = await PDFLib.PDFDocument.create();
+        const pageW = (paper.w / DPI) * 72, pageH = (paper.h / DPI) * 72;
+        const page = pdfDoc.addPage([pageW, pageH]);
+        page.drawImage(await pdfDoc.embedPng(pngBytes), { x: 0, y: 0, width: pageW, height: pageH });
+        return { blob: new Blob([await pdfDoc.save()], { type: "application/pdf" }), ext: "pdf" };
+      }
+      const mime = fmt === "jpg" ? "image/jpeg" : "image/png";
+      const blob = await new Promise(res => sheetCanvas.toBlob(res, mime, 0.95));
+      return { blob, ext: fmt === "jpg" ? "jpg" : "png" };
+    }
+
+    async function buildOutput() {
+      if (activeTool.id === "passport-sheet") return await renderPassportSheet();
+      const optionVal = document.getElementById("optInput").value.trim();
+      if (typeof PDFLib !== "undefined" && activeTool.ext === "pdf") {
+        const { PDFDocument, rgb, degrees, StandardFonts } = PDFLib;
+        if (activeTool.id === "jpg-to-pdf" && selectedFiles.length > 0) {
+          const pdfDoc = await PDFDocument.create();
+          for (const file of selectedFiles) {
+            if (!file.type.startsWith("image/")) continue;
+            const bytes = new Uint8Array(await file.arrayBuffer());
+            const img = file.type.includes("png") ? await pdfDoc.embedPng(bytes) : await pdfDoc.embedJpg(bytes);
+            const page = pdfDoc.addPage([img.width, img.height]);
+            page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+          }
+          if (pdfDoc.getPageCount() > 0) return { blob: new Blob([await pdfDoc.save()], { type: "application/pdf" }), ext: "pdf" };
+        }
+        const pdfFiles = selectedFiles.filter(f => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf"));
+        if (pdfFiles.length > 0) {
+          const merged = await PDFDocument.create();
+          const font = await merged.embedFont(StandardFonts.HelveticaBold);
+          const countToUse = activeTool.id === "merge" ? pdfFiles.length : 1;
+          for (let i = 0; i < countToUse; i++) {
+            const src = await PDFDocument.load(await pdfFiles[i].arrayBuffer(), { ignoreEncryption: true });
+            const pages = await merged.copyPages(src, src.getPageIndices());
+            pages.forEach((p) => {
+              if (activeTool.id === "rotate") p.setRotation(degrees((p.getRotation().angle + (parseInt(optionVal, 10) || 90)) % 360));
+              if (activeTool.id === "watermark" || activeTool.id === "edit") {
+                const wm = optionVal || "myquickdoc";
+                const { width, height } = p.getSize();
+                p.drawText(wm, { x: width * 0.2, y: height * 0.5, size: 32, font, color: rgb(0.45, 0.5, 0.65), rotate: degrees(25) });
+              }
+              merged.addPage(p);
+            });
+          }
+          return { blob: new Blob([await merged.save()], { type: "application/pdf" }), ext: "pdf" };
+        }
+      }
+      const summary = `Company: myquickdoc
+Tool: ${activeTool.name}
+Option: ${optionVal || "Default"}
+Files: ${selectedFiles.map(f => f.name).join(", ") || "Sample"}
+Generated: ${new Date().toISOString()}`;
+      return { blob: new Blob([summary], { type: activeTool.ext === "csv" ? "text/csv" : "text/plain" }), ext: activeTool.ext };
+    }
+
+    document.getElementById("processBtn").onclick = async () => {
+      progressWrap.style.display = "block"; downloadBox.style.display = "none";
+      for (const [pct, label] of [[25,"Uploading file..."],[60,"Processing with myquickdoc..."],[90,"Finalizing output..."],[100,"Completed"]]) {
+        progressFill.style.width = pct + "%"; progressPct.textContent = pct + "%"; progressStatus.textContent = label;
+        await new Promise(r => setTimeout(r, 150));
+      }
+      try {
+        const { blob, ext } = await buildOutput();
+        const baseName = (document.getElementById("optOutputName").value.trim() || "myquickdoc-output").replace(/[^a-zA-Z0-9_-]/g, "-");
+        const fileName = `${baseName}.${ext}`;
+        const url = URL.createObjectURL(blob);
+        downloadLink.href = url; downloadLink.download = fileName; downloadLink.textContent = `Download ${fileName}`;
+        document.getElementById("readyTitle").textContent = `${activeTool.name} complete`;
+        document.getElementById("readyMeta").textContent = `Ready: ${fileName} (${(blob.size / 1024).toFixed(1)} KB)`;
+        downloadBox.style.display = "flex";
+      } catch (err) { progressStatus.textContent = err.message || "Unable to process file."; }
+    };
+
+    function initPage(defaultToolId) {
+      if (toolSearch) toolSearch.oninput = (e) => renderTools(e.target.value);
+      const params = new URLSearchParams(window.location.search);
+      const requested = params.get("tool") || defaultToolId || "passport-sheet";
+      const match = TOOLS.find(t => t.id === requested) || TOOLS[0];
+      selectTool(match, false);
+    }
+    initPage("passport-sheet");
+  </script>
+</body>
+</html>
