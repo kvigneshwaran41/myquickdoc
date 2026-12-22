@@ -3,130 +3,1119 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MyQuickDoc — Free Private PDF &amp; Image Tools</title>
-  <meta name="description" content="Free browser-only tools to compress images (MB to KB), convert JPG to PDF, and PDF to JPG. 100% private — files never leave your device." />
-  <!-- Blue MQ SVG Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='42' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-size='26' font-weight='700'%3EMQ%3C/text%3E%3C/svg%3E" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <title>Digital Profile Directory — Admin & Approval</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <style>
     :root {
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-      --success: #0f766e;
-      --radius: 14px;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 20px;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
-      padding: 20px 14px;
     }
     .wrap {
-      max-width: 780px;
+      max-width: 1260px;
       margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
     }
-    .header {
-      text-align: center;
-      margin-bottom: 24px;
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.04);
     }
-    .brand {
+    .brand h1 { margin: 0; font-size: 1.3rem; color: var(--primary); }
+    .brand p { margin: 3px 0 0; font-size: 0.85rem; color: var(--muted); }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .mode-pill {
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #eef2ff;
+      color: var(--primary);
+    }
+    .grid-top {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .grid-top { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+      border: 1px solid var(--border);
+    }
+    h2 { margin-top: 0; font-size: 1.2rem; color: var(--primary); }
+    h3 { font-size: 0.98rem; margin: 16px 0 10px; color: var(--text); }
+    .form-group { margin-bottom: 13px; }
+    label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.93rem;
+      outline: none;
+      background: #fff;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+    textarea { resize: vertical; min-height: 70px; }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+    .toggle-row input { width: auto; }
+    .extra-link-row {
+      display: grid;
+      grid-template-columns: 0.9fr 1.3fr auto;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    @media (max-width: 540px) { .extra-link-row { grid-template-columns: 1fr; } }
+    .btn {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-sm { padding: 7px 11px; font-size: 0.82rem; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: #d1fae5; color: #065f46; }
+    .btn-success:hover { background: #a7f3d0; }
+    .btn-warning { background: #fef3c7; color: #92400e; }
+    .btn-warning:hover { background: #fde68a; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-secondary { background: #eef2ff; color: var(--primary); border: 1px solid #c7d2fe; }
+    .btn-secondary:hover { background: #e0e7ff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-outline:hover { background: #eff6ff; }
+    .full-width { width: 100%; margin-top: 12px; }
+
+    /* Profile Card Preview */
+    .profile-card { text-align: center; }
+    .avatar {
+      width: 106px;
+      height: 106px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #eff6ff;
+      background: #e5e7eb;
       margin-bottom: 10px;
     }
-    .logo {
-      width: 38px;
-      height: 38px;
+    .p-name { font-size: 1.38rem; font-weight: 700; margin: 4px 0; }
+    .p-role { font-size: 0.94rem; color: var(--primary); font-weight: 600; margin-bottom: 8px; }
+    .p-bio { font-size: 0.9rem; color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
+    .status-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .status-approved { background: #d1fae5; color: #065f46; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-rejected { background: #fee2e2; color: #991b1b; }
+    .info-list {
+      text-align: left;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 12px;
+    }
+    .info-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.9rem;
+      word-break: break-word;
+    }
+    .info-item a { color: var(--primary); text-decoration: none; font-weight: 500; }
+    .info-item a:hover { text-decoration: underline; }
+    .custom-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .link-pill {
+      display: block;
+      padding: 9px 12px;
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
       border-radius: 10px;
-      background: var(--primary);
-      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .link-pill:hover { background: #dbeafe; }
+    .qr-box {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+    }
+    #qrcode {
+      padding: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-height: 148px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
-      font-size: 1rem;
-      letter-spacing: -0.5px;
     }
-    .brand-name {
-      font-size: 1.45rem;
-      font-weight: 800;
-      color: var(--text);
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
     }
-    .badge {
-      display: inline-block;
-      background: #e0ecff;
-      color: var(--primary-dark);
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
+    .actions .btn { flex: 1; }
+    .msg {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      color: var(--success);
       font-weight: 600;
-      margin-bottom: 8px;
+      min-height: 20px;
     }
-    .subtitle {
-      color: var(--muted);
-      font-size: 0.95rem;
+
+    /* Directory & Admin */
+    .dir-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
     }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    .dir-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
+    .search-input { min-width: 240px; }
     .tabs {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      justify-content: center;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
     }
-    .tab {
-      padding: 10px 18px;
+    .tab-btn {
+      padding: 7px 13px;
+      border-radius: 20px;
       border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 10px;
-      cursor: pointer;
+      background: #fff;
+      font-size: 0.83rem;
       font-weight: 600;
-      font-size: 0.95rem;
-      transition: 0.2s;
+      cursor: pointer;
+      color: var(--muted);
     }
-    .tab.active {
+    .tab-btn.active {
       background: var(--primary);
       color: #fff;
       border-color: var(--primary);
     }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    .panel h2 {
-      font-size: 1.25rem;
-      margin-bottom: 4px;
+    .dir-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
     }
-    .desc {
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin-bottom: 16px;
-    }
-    .drop-zone {
-      border: 2px dashed #94a3b8;
+    .dir-card {
+      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 28px 16px;
-      text-align: center;
-      cursor: pointer;
-      background: #f8fafc;
-      margin-bottom: 16px;
-      transition: 0.2s;
+      padding: 15px;
+      background: #fafbff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    .drop-zone:hover {
-      border-color: var(--primary);
-      background: #eff6ff;
-    
+    .dir-top {
+      display: flex;
+      gap: 11px;
+      align-items: center;
+    }
+    .dir-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #e5e7eb;
+      flex-shrink: 0;
+    }
+    .dir-name { font-weight: 700; font-size: 0.98rem; }
+    .dir-role { font-size: 0.82rem; color: var(--primary); font-weight: 600; }
+    .dir-meta { font-size: 0.82rem; color: var(--muted); word-break: break-word; }
+    .dir-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      grid-column: 1 / -1;
+    }
+
+    /* Admin Login Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrap">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <h1>Digital Profile Directory</h1>
+      <p>Create shareable digital profiles, manage links, generate QR codes, and moderate submissions.</p>
+    </div>
+    <div class="topbar-actions">
+      <span class="mode-pill" id="modeBadge">Mode: Local Demo</span>
+      <span class="mode-pill" id="adminBadge" style="display:none;background:#d1fae5;color:#065f46;">Admin Signed In</span>
+      <button type="button" class="btn btn-secondary btn-sm" id="openAdminBtn">Admin Login</button>
+      <button type="button" class="btn btn-outline btn-sm" id="logoutAdminBtn" style="display:none;">Sign Out</button>
+    </div>
+  </header>
+
+  <div class="grid-top">
+    <!-- Left: Submission / Edit Form -->
+    <div class="panel">
+      <h2>Submit or Edit Profile</h2>
+      <form id="profileForm">
+        <input type="hidden" id="profileId" />
+        <div class="row">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="name" placeholder="e.g. Arun Kumar" required />
+          </div>
+          <div class="form-group">
+            <label>Username / URL Slug *</label>
+            <input type="text" id="slug" placeholder="e.g. arun-kumar" required />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label>Role / Profession</label>
+            <input type="text" id="role" placeholder="e.g. Visual Artist / Designer" />
+          </div>
+          <div class="form-group">
+            <label>Photo URL</label>
+            <input type="url" id="photo" placeholder="https://example.com/photo.jpg" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Short Bio</label>
+          <textarea id="bio" placeholder="Write a short introduction about your work, services, or background..."></textarea>
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="phone" placeholder="+91 98765 43210" />
+            <label class="toggle-row">
+              <input type="checkbox" id="showPhone" checked /> Show publicly
+            </label>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="name@example.com" />
+            <label class="toggle-row">
+              <input type="checkbox" id="showEmail" checked /> Show publicly
+            </label>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label>Address / Location</label>
+            <input type="text" id="address" placeholder="City, State, Country" />
+            <label class="toggle-row">
+              <input type="checkbox" id="showAddress" checked /> Show publicly
+            </label>
+          </div>
+          <div class="form-group">
+            <label>Primary Website</label>
+            <input type="url" id="website" placeholder="https://example.com" />
+          </div>
+        </div>
+
+        <h3>Additional Websites & Social Links</h3>
+        <div id="extraLinksContainer"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" id="addLinkBtn">+ Add More Link</button>
+          <button type="button" class="btn btn-outline btn-sm" id="newProfileBtn">Clear / New Profile</button>
+        </div>
+
+        <div class="form-group" id="adminStatusGroup" style="display:none;margin-top:14px;">
+          <label>Approval Status (Admin Only)</label>
+          <select id="profileStatus">
+            <option value="pending">Pending Review</option>
+            <option value="approved">Approved (Public)</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary full-width" id="submitBtn">Submit Profile for Approval</button>
+        <div class="msg" id="statusMsg"></div>
+      </form>
+    </div>
+
+    <!-- Right: Live Profile Card Preview -->
+    <div class="panel profile-card">
+      <img id="prevPhoto" class="avatar" src="https://via.placeholder.com/150?text=Photo" alt="Profile Photo" />
+      <div class="p-name" id="prevName">Your Name</div>
+      <div class="p-role" id="prevRole">Role / Profession</div>
+      <div style="margin-bottom:8px;">
+        <span class="status-badge status-pending" id="prevStatusBadge">pending</span>
+      </div>
+      <div class="p-bio" id="prevBio">Your short biography will appear here.</div>
+
+      <div class="info-list">
+        <div class="info-item" id="rowPhone" style="display:none;">
+          <span>📞</span> <a id="prevPhone" href="#"></a>
+        </div>
+        <div class="info-item" id="rowEmail" style="display:none;">
+          <span>✉️</span> <a id="prevEmail" href="#"></a>
+        </div>
+        <div class="info-item" id="rowWebsite" style="display:none;">
+          <span>🌐</span> <a id="prevWebsite" href="#" target="_blank" rel="noopener noreferrer"></a>
+        </div>
+        <div class="info-item" id="rowAddress" style="display:none;">
+          <span>📍</span> <span id="prevAddress"></span>
+        </div>
+      </div>
+
+      <div class="custom-links" id="prevExtraLinks"></div>
+
+      <div class="qr-box">
+        <div style="font-size:0.86rem;font-weight:600;color:var(--muted);">Shareable Profile QR Code</div>
+        <div id="qrcode"></div>
+        <button type="button" class="btn btn-secondary btn-sm" id="downloadQrBtn">Download QR (PNG)</button>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-outline" id="copyBtn">Copy Link</button>
+        <button type="button" class="btn btn-outline" id="vcardBtn">Save Contact (.vcf)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom: Directory + Admin Moderation + JSON Backup -->
+  <div class="panel">
+    <div class="dir-header">
+      <div>
+        <h2 style="margin-bottom:4px;">Profile Directory (<span id="profileCount">0</span>)</h2>
+        <div style="font-size:0.85rem;color:var(--muted);" id="dirSubtitle">Showing approved public profiles. Sign in as Admin to review pending submissions.</div>
+      </div>
+      <div class="dir-toolbar">
+        <input type="search" id="searchInput" class="search-input" placeholder="Search name, role, location..." />
+        <button type="button" class="btn btn-secondary btn-sm" id="exportJsonBtn">Export JSON</button>
+        <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer;">
+          Import JSON
+          <input type="file" id="importJsonInput" accept="application/json,.json" style="display:none;" />
+        </label>
+      </div>
+    </div>
+
+    <div class="tabs" id="adminTabs" style="display:none;">
+      <button type="button" class="tab-btn active" data-filter="all">All</button>
+      <button type="button" class="tab-btn" data-filter="pending">Pending</button>
+      <button type="button" class="tab-btn" data-filter="approved">Approved</button>
+      <button type="button" class="tab-btn" data-filter="rejected">Rejected</button>
+    </div>
+
+    <div id="directoryGrid" class="dir-grid"></div>
+  </div>
+</div>
+
+<!-- Admin Login Modal -->
+<div class="modal-backdrop" id="adminModal">
+  <div class="modal">
+    <h2 style="margin-bottom:6px;">Admin Sign In</h2>
+    <p style="font-size:0.85rem;color:var(--muted);margin-top:0;">
+      Connect your Supabase credentials in the script for live authentication, or use demo login to test approval controls locally.
+    </p>
+    <form id="adminLoginForm">
+      <div class="form-group">
+        <label>Admin Email</label>
+        <input type="email" id="adminEmail" placeholder="admin@example.com" required />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="adminPassword" placeholder="Enter password" required />
+      </div>
+      <div id="loginError" style="color:var(--danger);font-size:0.84rem;margin-bottom:10px;min-height:18px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button type="submit" class="btn btn-primary" style="flex:1;">Sign In</button>
+        <button type="button" class="btn btn-outline" id="closeAdminBtn">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script type="module">
+  // 1. Optional Supabase Configuration
+  // Replace these placeholders with your real Supabase project values to enable cloud storage & auth.
+  const SUPABASE_URL = '';
+  const SUPABASE_ANON_KEY = '';
+  const USE_SUPABASE = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+  // Local demo credentials (used only when Supabase keys are empty)
+  const DEMO_ADMIN_EMAIL = 'admin@example.com';
+  const DEMO_ADMIN_PASS = 'admin123';
+
+  const STORAGE_KEY = 'profileDirectoryEngV1';
+  const baseFields = ['profileId','name','slug','role','photo','bio','phone','email','address','website','showPhone','showEmail','showAddress'];
+
+  let supabase = null;
+  let isAdmin = false;
+  let activeFilter = 'all';
+  let directory = [];
+  let extraLinks = [{ label: 'Instagram', url: '' }];
+
+  if (USE_SUPABASE) {
+    const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+    supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    document.getElementById('modeBadge').textContent = 'Mode: Supabase Cloud';
+  }
+
+  function sanitizeUrl(url) {
+    const trimmed = (url || '').trim();
+    if (!trimmed) return '';
+    return /^https?:\/\//i.test(trimmed) ? trimmed : 'https://' + trimmed;
+  }
+
+  function slugify(text) {
+    return String(text || '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+
+  function escapeAttr(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function buildPublicUrl(slug, fallbackData) {
+    const url = new URL(window.location.href);
+    url.search = '';
+    url.hash = '';
+    if (slug) {
+      url.searchParams.set('u', slug);
+      return url.toString();
+    }
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(fallbackData || {}))));
+    return url.toString() + '#profile=' + encoded;
+  }
+
+  function normalizeRow(row) {
+    return {
+      profileId: row.id || row.profileId || ('p_' + Date.now()),
+      slug: row.slug || slugify(row.name),
+      name: row.name || '',
+      role: row.role || '',
+      photo: row.photo || '',
+      bio: row.bio || '',
+      phone: row.phone || '',
+      email: row.email || '',
+      address: row.address || '',
+      website: row.website || '',
+      showPhone: row.show_phone !== undefined ? row.show_phone : (row.showPhone !== undefined ? row.showPhone : true),
+      showEmail: row.show_email !== undefined ? row.show_email : (row.showEmail !== undefined ? row.showEmail : true),
+      showAddress: row.show_address !== undefined ? row.show_address : (row.showAddress !== undefined ? row.showAddress : true),
+      extraLinks: Array.isArray(row.extra_links) ? row.extra_links : (Array.isArray(row.extraLinks) ? row.extraLinks : []),
+      status: row.status || 'pending'
+    };
+  }
+
+  async function loadProfiles() {
+    if (USE_SUPABASE) {
+      const query = supabase.from('profiles').select('*').order('created_at', { ascending: false });
+      const { data, error } = isAdmin ? await query : await query.eq('status', 'approved');
+      if (!error && Array.isArray(data)) {
+        directory = data.map(normalizeRow);
+        return;
+      }
+    }
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      directory = Array.isArray(parsed) ? parsed.map(normalizeRow) : [];
+    } catch {
+      directory = [];
+    }
+  }
+
+  function saveLocalDirectory() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(directory));
+  }
+
+  async function saveProfileRecord(profile) {
+    if (USE_SUPABASE) {
+      const payload = {
+        slug: profile.slug,
+        name: profile.name,
+        role: profile.role,
+        photo: profile.photo,
+        bio: profile.bio,
+        phone: profile.phone,
+        email: profile.email,
+        address: profile.address,
+        website: profile.website,
+        show_phone: profile.showPhone,
+        show_email: profile.showEmail,
+        show_address: profile.showAddress,
+        extra_links: profile.extraLinks,
+        status: isAdmin ? profile.status : 'pending'
+      };
+      const { error } = isAdmin
+        ? await supabase.from('profiles').upsert(payload, { onConflict: 'slug' })
+        : await supabase.from('profiles').insert(payload);
+      if (error) throw error;
+      await loadProfiles();
+      return;
+    }
+
+    const idx = directory.findIndex(item => item.profileId === profile.profileId || item.slug === profile.slug);
+    if (idx >= 0) directory[idx] = profile;
+    else directory.unshift(profile);
+    saveLocalDirectory();
+  }
+
+  async function updateProfileStatus(profileId, newStatus) {
+    const target = directory.find(p => p.profileId === profileId);
+    if (!target) return;
+    target.status = newStatus;
+    if (USE_SUPABASE) {
+      const { error } = await supabase.from('profiles').update({ status: newStatus }).eq('id', profileId);
+      if (error) throw error;
+      await loadProfiles();
+    } else {
+      saveLocalDirectory();
+    }
+    renderDirectory();
+  }
+
+  async function deleteProfileRecord(profileId) {
+    if (USE_SUPABASE) {
+      const { error } = await supabase.from('profiles').delete().eq('id', profileId);
+      if (error) throw error;
+      await loadProfiles();
+    } else {
+      directory = directory.filter(p => p.profileId !== profileId);
+      saveLocalDirectory();
+    }
+    renderDirectory();
+  }
+
+  function renderExtraLinkInputs() {
+    const container = document.getElementById('extraLinksContainer');
+    container.innerHTML = '';
+    extraLinks.forEach((item, idx) => {
+      const row = document.createElement('div');
+      row.className = 'extra-link-row';
+      row.innerHTML = `
+        <input type="text" placeholder="Label (e.g. Portfolio)" value="${escapeAttr(item.label)}" data-idx="${idx}" data-prop="label" />
+        <input type="url" placeholder="https://..." value="${escapeAttr(item.url)}" data-idx="${idx}" data-prop="url" />
+        <button type="button" class="btn btn-danger btn-sm" data-remove="${idx}">✕</button>
+      `;
+      container.appendChild(row);
+    });
+
+    container.querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('input', e => {
+        const idx = Number(e.target.dataset.idx);
+        extraLinks[idx][e.target.dataset.prop] = e.target.value;
+        updatePreview();
+      });
+    });
+
+    container.querySelectorAll('[data-remove]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        extraLinks.splice(Number(e.target.dataset.remove), 1);
+        renderExtraLinkInputs();
+        updatePreview();
+      });
+    });
+  }
+
+  function getFormData() {
+    const data = {};
+    baseFields.forEach(id => {
+      const el = document.getElementById(id);
+      data[id] = el.type === 'checkbox' ? el.checked : el.value.trim();
+    });
+    if (!data.profileId) data.profileId = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    data.slug = slugify(data.slug || data.name);
+    data.extraLinks = extraLinks
+      .map(l => ({ label: (l.label || '').trim(), url: sanitizeUrl(l.url) }))
+      .filter(l => l.url);
+    data.status = isAdmin ? document.getElementById('profileStatus').value : 'pending';
+    return data;
+  }
+
+  function renderQRCode(text) {
+    const box = document.getElementById('qrcode');
+    box.innerHTML = '';
+    if (typeof QRCode === 'undefined') {
+      box.textContent = 'QR library unavailable (offline)';
+      return;
+    }
+    new QRCode(box, {
+      text: text || window.location.href,
+      width: 136,
+      height: 136,
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  }
+
+  function updatePreview() {
+    const d = getFormData();
+    document.getElementById('prevName').textContent = d.name || 'Your Name';
+    document.getElementById('prevRole').textContent = d.role || '';
+    document.getElementById('prevBio').textContent = d.bio || 'Your short biography will appear here.';
+    document.getElementById('prevPhoto').src = d.photo || 'https://via.placeholder.com/150?text=Photo';
+
+    const badge = document.getElementById('prevStatusBadge');
+    badge.textContent = d.status;
+    badge.className = 'status-badge status-' + d.status;
+
+    const rowPhone = document.getElementById('rowPhone');
+    if (d.phone && d.showPhone) {
+      rowPhone.style.display = 'flex';
+      document.getElementById('prevPhone').textContent = d.phone;
+      document.getElementById('prevPhone').href = 'tel:' + d.phone;
+    } else rowPhone.style.display = 'none';
+
+    const rowEmail = document.getElementById('rowEmail');
+    if (d.email && d.showEmail) {
+      rowEmail.style.display = 'flex';
+      document.getElementById('prevEmail').textContent = d.email;
+      document.getElementById('prevEmail').href = 'mailto:' + d.email;
+    } else rowEmail.style.display = 'none';
+
+    const rowWebsite = document.getElementById('rowWebsite');
+    const cleanWeb = sanitizeUrl(d.website);
+    if (cleanWeb) {
+      rowWebsite.style.display = 'flex';
+      document.getElementById('prevWebsite').textContent = cleanWeb.replace(/^https?:\/\//i, '');
+      document.getElementById('prevWebsite').href = cleanWeb;
+    } else rowWebsite.style.display = 'none';
+
+    const rowAddress = document.getElementById('rowAddress');
+    if (d.address && d.showAddress) {
+      rowAddress.style.display = 'flex';
+      document.getElementById('prevAddress').textContent = d.address;
+    } else rowAddress.style.display = 'none';
+
+    const extraDiv = document.getElementById('prevExtraLinks');
+    extraDiv.innerHTML = '';
+    d.extraLinks.forEach(link => {
+      const a = document.createElement('a');
+      a.className = 'link-pill';
+      a.href = link.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = link.label || link.url.replace(/^https?:\/\//i, '');
+      extraDiv.appendChild(a);
+    });
+
+    renderQRCode(buildPublicUrl(d.slug, d));
+  }
+
+  function applyProfileToForm(profile) {
+    baseFields.forEach(id => {
+      const el = document.getElementById(id);
+      if (el.type === 'checkbox') el.checked = profile[id] !== undefined ? !!profile[id] : true;
+      else el.value = profile[id] || '';
+    });
+    document.getElementById('profileStatus').value = profile.status || 'pending';
+    extraLinks = Array.isArray(profile.extraLinks) && profile.extraLinks.length
+      ? profile.extraLinks.map(l => ({ label: l.label || '', url: l.url || '' }))
+      : [{ label: 'Instagram', url: '' }];
+    renderExtraLinkInputs();
+    updatePreview();
+  }
+
+  function setAdminUI(signedIn) {
+    isAdmin = signedIn;
+    document.getElementById('adminBadge').style.display = signedIn ? 'inline-block' : 'none';
+    document.getElementById('openAdminBtn').style.display = signedIn ? 'none' : 'inline-flex';
+    document.getElementById('logoutAdminBtn').style.display = signedIn ? 'inline-flex' : 'none';
+    document.getElementById('adminTabs').style.display = signedIn ? 'flex' : 'none';
+    document.getElementById('adminStatusGroup').style.display = signedIn ? 'block' : 'none';
+    document.getElementById('submitBtn').textContent = signedIn ? 'Save Profile' : 'Submit Profile for Approval';
+    document.getElementById('dirSubtitle').textContent = signedIn
+      ? 'Admin view: Approve, reject, edit, or delete submitted profiles.'
+      : 'Showing approved public profiles. Sign in as Admin to review pending submissions.';
+  }
+
+  function renderDirectory() {
+    const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+    const grid = document.getElementById('directoryGrid');
+
+    const visible = directory.filter(p => {
+      if (!isAdmin && p.status !== 'approved') return false;
+      if (isAdmin && activeFilter !== 'all' && p.status !== activeFilter) return false;
+      if (!query) return true;
+      const hay = [
+        p.name, p.slug, p.role, p.address, p.email, p.website,
+        ...(Array.isArray(p.extraLinks) ? p.extraLinks.flatMap(l => [l.label, l.url]) : [])
+      ].filter(Boolean).join(' ').toLowerCase();
+      return hay.includes(query);
+    });
+
+    document.getElementById('profileCount').textContent = String(visible.length);
+
+    if (!visible.length) {
+      grid.innerHTML = `<div class="empty-state">No matching profiles found.</div>`;
+      return;
+    }
+
+    grid.innerHTML = '';
+    visible.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'dir-card';
+      card.innerHTML = `
+        <div class="dir-top">
+          <img class="dir-avatar" src="${escapeAttr(p.photo || 'https://via.placeholder.com/100?text=P')}" alt="${escapeAttr(p.name)}" />
+          <div>
+            <div class="dir-name">${escapeHtml(p.name || 'Unnamed')}</div>
+            <div class="dir-role">${escapeHtml(p.role || '')}</div>
+            <span class="status-badge status-${escapeAttr(p.status)}">${escapeHtml(p.status)}</span>
+          </div>
+        </div>
+        ${p.slug ? `<div class="dir-meta">Slug: /?u=${escapeHtml(p.slug)}</div>` : ''}
+        ${p.address && p.showAddress !== false ? `<div class="dir-meta">Location: ${escapeHtml(p.address)}</div>` : ''}
+        ${p.website ? `<div class="dir-meta">Website: ${escapeHtml(p.website.replace(/^https?:\/\//i, ''))}</div>` : ''}
+        <div class="dir-actions">
+          <button type="button" class="btn btn-secondary btn-sm" data-load="${escapeAttr(p.profileId)}">Open</button>
+          ${isAdmin && p.status !== 'approved' ? `<button type="button" class="btn btn-success btn-sm" data-approve="${escapeAttr(p.profileId)}">Approve</button>` : ''}
+          ${isAdmin && p.status !== 'rejected' ? `<button type="button" class="btn btn-warning btn-sm" data-reject="${escapeAttr(p.profileId)}">Reject</button>` : ''}
+          ${isAdmin ? `<button type="button" class="btn btn-danger btn-sm" data-del="${escapeAttr(p.profileId)}">Delete</button>` : ''}
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    grid.querySelectorAll('[data-load]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const found = directory.find(item => item.profileId === btn.dataset.load);
+        if (found) {
+          applyProfileToForm(found);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    });
+
+    grid.querySelectorAll('[data-approve]').forEach(btn => {
+      btn.addEventListener('click', () => updateProfileStatus(btn.dataset.approve, 'approved'));
+    });
+
+    grid.querySelectorAll('[data-reject]').forEach(btn => {
+      btn.addEventListener('click', () => updateProfileStatus(btn.dataset.reject, 'rejected'));
+    });
+
+    grid.querySelectorAll('[data-del]').forEach(btn => {
+      btn.addEventListener('click', () => deleteProfileRecord(btn.dataset.del));
+    });
+  }
+
+  // Event Listeners
+  document.getElementById('name').addEventListener('input', e => {
+    const slugEl = document.getElementById('slug');
+    if (!slugEl.dataset.touched) slugEl.value = slugify(e.target.value);
+    updatePreview();
+  });
+  document.getElementById('slug').addEventListener('input', e => {
+    e.target.dataset.touched = '1';
+    updatePreview();
+  });
+  baseFields.forEach(id => {
+    const el = document.getElementById(id);
+    if (id !== 'name' && id !== 'slug') {
+      el.addEventListener('input', updatePreview);
+      el.addEventListener('change', updatePreview);
+    }
+  });
+  document.getElementById('profileStatus').addEventListener('change', updatePreview);
+
+  document.getElementById('addLinkBtn').addEventListener('click', () => {
+    extraLinks.push({ label: '', url: '' });
+    renderExtraLinkInputs();
+  });
+
+  document.getElementById('newProfileBtn').addEventListener('click', () => {
+    document.getElementById('slug').dataset.touched = '';
+    applyProfileToForm({
+      profileId: '', name: '', slug: '', role: '', photo: '', bio: '',
+      phone: '', email: '', address: '', website: '',
+      showPhone: true, showEmail: true, showAddress: true,
+      extraLinks: [{ label: 'Instagram', url: '' }], status: 'pending'
+    });
+    document.getElementById('statusMsg').textContent = 'Form cleared for a new profile.';
+  });
+
+  document.getElementById('profileForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const d = getFormData();
+    try {
+      await saveProfileRecord(d);
+      renderDirectory();
+      renderQRCode(buildPublicUrl(d.slug, d));
+      document.getElementById('statusMsg').textContent = isAdmin
+        ? 'Profile saved successfully.'
+        : 'Profile submitted for admin approval.';
+    } catch (err) {
+      document.getElementById('statusMsg').textContent = 'Error saving profile: ' + (err.message || err);
+    }
+  });
+
+  document.getElementById('searchInput').addEventListener('input', renderDirectory);
+
+  document.querySelectorAll('#adminTabs .tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#adminTabs .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.filter;
+      renderDirectory();
+    });
+  });
+
+  // Admin Modal
+  const modal = document.getElementById('adminModal');
+  document.getElementById('openAdminBtn').addEventListener('click', () => {
+    document.getElementById('loginError').textContent = '';
+    modal.classList.add('open');
+  });
+  document.getElementById('closeAdminBtn').addEventListener('click', () => modal.classList.remove('open'));
+
+  document.getElementById('adminLoginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = document.getElementById('adminEmail').value.trim();
+    const password = document.getElementById('adminPassword').value;
+    const errEl = document.getElementById('loginError');
+
+    if (USE_SUPABASE) {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        errEl.textContent = error.message;
+        return;
+      }
+    } else if (email !== DEMO_ADMIN_EMAIL || password !== DEMO_ADMIN_PASS) {
+      errEl.textContent = `Demo login: ${DEMO_ADMIN_EMAIL} / ${DEMO_ADMIN_PASS}`;
+      return;
+    }
+
+    setAdminUI(true);
+    modal.classList.remove('open');
+    await loadProfiles();
+    renderDirectory();
+    updatePreview();
+  });
+
+  document.getElementById('logoutAdminBtn').addEventListener('click', async () => {
+    if (USE_SUPABASE) await supabase.auth.signOut();
+    setAdminUI(false);
+    await loadProfiles();
+    renderDirectory();
+    updatePreview();
+  });
+
+  // Export / Import JSON
+  document.getElementById('exportJsonBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), profiles: directory }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'profiles-directory.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('importJsonInput').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.profiles) ? parsed.profiles : []);
+        incoming.forEach(item => {
+          const norm = normalizeRow(item);
+          const idx = directory.findIndex(d => d.profileId === norm.profileId || d.slug === norm.slug);
+          if (idx >= 0) directory[idx] = norm;
+          else directory.unshift(norm);
+        });
+        saveLocalDirectory();
+        renderDirectory();
+        document.getElementById('statusMsg').textContent = `Imported ${incoming.length} profile(s).`;
+      } catch {
+        document.getElementById('statusMsg').textContent = 'Invalid JSON file.';
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  // QR Download / Copy Link / vCard
+  document.getElementById('downloadQrBtn').addEventListener('click', () => {
+    const box = document.getElementById('qrcode');
+    const canvas = box.querySelector('canvas');
+    const img = box.querySelector('img');
+    const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+    if (!dataUrl) return;
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = (document.getElementById('slug').value.trim() || 'profile') + '-qr.png';
+    a.click();
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    const d = getFormData();
+    navigator.clipboard.writeText(buildPublicUrl(d.slug, d));
+    document.getElementById('statusMsg').textContent = 'Profile link copied to clipboard.';
+  });
+
+  document.getElementById('vcardBtn').addEventListener('click', () => {
+    const d = getFormData();
+    const urls = [sanitizeUrl(d.website), ...d.extraLinks.map(l => l.url)].filter(Boolean);
+    const vcf = [
+      'BEGIN:VCARD',
+      'VERSION:3.0',
+      `FN:${d.name}`,
+      d.role ? `TITLE:${d.role}` : '',
+      d.phone && d.showPhone ? `TEL:${d.phone}` : '',
+      d.email && d.showEmail ? `EMAIL:${d.email}` : '',
+      ...urls.map(u => `URL:${u}`),
+      d.address && d.showAddress ? `ADR:;;${d.address}` : '',
+      'END:VCARD'
+    ].filter(Boolean).join('\n');
+
+    const blob = new Blob([vcf], { type: 'text/vcard' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = (d.slug || 'contact') + '.vcf';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Init
+  await loadProfiles();
+  const params = new URLSearchParams(window.location.search);
+  const slugParam = params.get('u');
+  let initialProfile = null;
+  if (slugParam) {
+    initialProfile = directory.find(p => p.slug === slugParam) || null;
+  } else if (window.location.hash.startsWith('#profile=')) {
+    try {
+      initialProfile = normalizeRow(JSON.parse(decodeURIComponent(escape(atob(window.location.hash.replace('#profile=', ''))))));
+    } catch {}
+  }
+
+  if (initialProfile) applyProfileToForm(initialProfile);
+  else {
+    renderExtraLinkInputs();
+    updatePreview();
+  }
+  renderDirectory();
+</script>
+
+</body>
+</html>
