@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Digital Profile Directory — Admin & Approval</title>
+  <title>Digital Profile Directory — Instant Publish</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
   <link rel="apple-touch-icon" href="/mq-logo.svg?v=2" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
@@ -366,7 +366,7 @@
   <header class="topbar">
     <div class="brand">
       <h1>Digital Profile Directory</h1>
-      <p>Create shareable digital profiles, manage links, generate QR codes, and moderate submissions.</p>
+      <p>Create shareable digital profiles, manage links, and generate QR codes instantly.</p>
     </div>
     <div class="topbar-actions">
       <span class="mode-pill" id="modeBadge">Mode: Local Demo</span>
@@ -378,7 +378,7 @@
 
   <div class="grid-top">
     <div class="panel">
-      <h2>Submit or Edit Profile</h2>
+      <h2>Create or Edit Profile</h2>
       <form id="profileForm">
         <input type="hidden" id="profileId" />
         <div class="row">
@@ -453,16 +453,9 @@
           <button type="button" class="btn btn-outline btn-sm" id="newProfileBtn">Clear / New Profile</button>
         </div>
 
-        <div class="form-group" id="adminStatusGroup" style="display:none;margin-top:14px;">
-          <label>Approval Status (Admin Only)</label>
-          <select id="profileStatus">
-            <option value="pending">Pending Review</option>
-            <option value="approved">Approved (Public)</option>
-            <option value="rejected">Rejected</option>
-          </select>
-        </div>
+        <input type="hidden" id="profileStatus" value="approved" />
 
-        <button type="submit" class="btn btn-primary full-width" id="submitBtn">Submit Profile for Approval</button>
+        <button type="submit" class="btn btn-primary full-width" id="submitBtn">Save Profile</button>
         <div class="msg" id="statusMsg"></div>
       </form>
     </div>
@@ -472,7 +465,7 @@
       <div class="p-name" id="prevName">Your Name</div>
       <div class="p-role" id="prevRole">Role / Profession</div>
       <div style="margin-bottom:8px;">
-        <span class="status-badge status-pending" id="prevStatusBadge">pending</span>
+        <span class="status-badge status-approved" id="prevStatusBadge">approved</span>
       </div>
       <div class="p-bio" id="prevBio">Your short biography will appear here.</div>
 
@@ -510,7 +503,7 @@
     <div class="dir-header">
       <div>
         <h2 style="margin-bottom:4px;">Profile Directory (<span id="profileCount">0</span>)</h2>
-        <div style="font-size:0.85rem;color:var(--muted);" id="dirSubtitle">Showing approved public profiles. Sign in as Admin to review pending submissions.</div>
+        <div style="font-size:0.85rem;color:var(--muted);" id="dirSubtitle">Showing approved public profiles.</div>
       </div>
       <div class="dir-toolbar">
         <input type="search" id="searchInput" class="search-input" placeholder="Search name, role, location..." />
@@ -533,7 +526,7 @@
   </div>
 
   <footer class="site-footer">
-    <div>Digital Profile Directory — Public submissions require admin approval.</div>
+    <div>Digital Profile Directory — Profiles are published directly upon saving.</div>
     <div class="footer-links">
       <a href="/privacy.html" id="openPrivacyLink">Privacy Policy</a>
       <a href="/terms.html" id="openTermsLink">Terms &amp; Conditions</a>
@@ -546,7 +539,7 @@
   <div class="modal">
     <h2 style="margin-bottom:6px;">Admin Sign In</h2>
     <p style="font-size:0.85rem;color:var(--muted);margin-top:0;">
-      Sign in with your Supabase Admin account to review pending profiles.
+      Sign in with your Supabase Admin account to manage directory entries.
     </p>
     <form id="adminLoginForm">
       <div class="form-group">
@@ -657,7 +650,7 @@
       showEmail: row.show_email !== undefined ? row.show_email : (row.showEmail !== undefined ? row.showEmail : true),
       showAddress: row.show_address !== undefined ? row.show_address : (row.showAddress !== undefined ? row.showAddress : true),
       extraLinks: Array.isArray(row.extra_links) ? row.extra_links : (Array.isArray(row.extraLinks) ? row.extraLinks : []),
-      status: row.status || 'pending'
+      status: 'approved'
     };
   }
 
@@ -684,22 +677,23 @@
   }
 
   async function saveProfileRecord(profile) {
+    const approvedProfile = { ...profile, status: 'approved' };
     if (USE_SUPABASE && supabase) {
       const payload = {
-        slug: profile.slug,
-        name: profile.name,
-        role: profile.role,
-        photo: profile.photo,
-        bio: profile.bio,
-        phone: profile.phone,
-        email: profile.email,
-        address: profile.address,
-        website: profile.website,
-        show_phone: profile.showPhone,
-        show_email: profile.showEmail,
-        show_address: profile.showAddress,
-        extra_links: profile.extraLinks,
-        status: isAdmin ? profile.status : 'pending'
+        slug: approvedProfile.slug,
+        name: approvedProfile.name,
+        role: approvedProfile.role,
+        photo: approvedProfile.photo,
+        bio: approvedProfile.bio,
+        phone: approvedProfile.phone,
+        email: approvedProfile.email,
+        address: approvedProfile.address,
+        website: approvedProfile.website,
+        show_phone: approvedProfile.showPhone,
+        show_email: approvedProfile.showEmail,
+        show_address: approvedProfile.showAddress,
+        extra_links: approvedProfile.extraLinks,
+        status: 'approved'
       };
       const { error } = isAdmin
         ? await supabase.from('profiles').upsert(payload, { onConflict: 'slug' })
@@ -709,9 +703,9 @@
       return;
     }
 
-    const idx = directory.findIndex(item => item.profileId === profile.profileId || item.slug === profile.slug);
-    if (idx >= 0) directory[idx] = profile;
-    else directory.unshift(profile);
+    const idx = directory.findIndex(item => item.profileId === approvedProfile.profileId || item.slug === approvedProfile.slug);
+    if (idx >= 0) directory[idx] = approvedProfile;
+    else directory.unshift(approvedProfile);
     saveLocalDirectory();
   }
 
@@ -817,7 +811,7 @@
     data.extraLinks = extraLinks
       .map(l => ({ label: (l.label || '').trim(), url: sanitizeUrl(l.url) }))
       .filter(l => l.url);
-    data.status = isAdmin ? document.getElementById('profileStatus').value : 'pending';
+    data.status = 'approved';
     return data;
   }
 
@@ -844,8 +838,8 @@
     document.getElementById('prevPhoto').src = d.photo || 'https://via.placeholder.com/150?text=Photo';
 
     const badge = document.getElementById('prevStatusBadge');
-    badge.textContent = d.status;
-    badge.className = 'status-badge status-' + d.status;
+    badge.textContent = 'approved';
+    badge.className = 'status-badge status-approved';
 
     const rowPhone = document.getElementById('rowPhone');
     if (d.phone && d.showPhone) {
@@ -896,7 +890,7 @@
       if (el.type === 'checkbox') el.checked = profile[id] !== undefined ? !!profile[id] : true;
       else el.value = profile[id] || '';
     });
-    document.getElementById('profileStatus').value = profile.status || 'pending';
+    document.getElementById('profileStatus').value = 'approved';
     extraLinks = Array.isArray(profile.extraLinks) && profile.extraLinks.length
       ? profile.extraLinks.map(l => ({ label: l.label || '', url: l.url || '' }))
       : [{ label: 'Instagram', url: '' }];
@@ -910,11 +904,10 @@
     document.getElementById('openAdminBtn').style.display = signedIn ? 'none' : 'inline-flex';
     document.getElementById('logoutAdminBtn').style.display = signedIn ? 'inline-flex' : 'none';
     document.getElementById('adminTabs').style.display = signedIn ? 'flex' : 'none';
-    document.getElementById('adminStatusGroup').style.display = signedIn ? 'block' : 'none';
-    document.getElementById('submitBtn').textContent = signedIn ? 'Save Profile' : 'Submit Profile for Approval';
+    document.getElementById('submitBtn').textContent = 'Save Profile';
     document.getElementById('dirSubtitle').textContent = signedIn
-      ? 'Admin view: Approve, reject, edit, or delete submitted profiles.'
-      : 'Showing approved public profiles. Sign in as Admin to review pending submissions.';
+      ? 'Admin view: Edit, moderate, or delete profiles.'
+      : 'Showing approved public profiles.';
   }
 
   function renderDirectory() {
@@ -1051,7 +1044,7 @@
       profileId: '', name: '', slug: '', role: '', photo: '', bio: '',
       phone: '', email: '', address: '', website: '',
       showPhone: true, showEmail: true, showAddress: true,
-      extraLinks: [{ label: 'Instagram', url: '' }], status: 'pending'
+      extraLinks: [{ label: 'Instagram', url: '' }], status: 'approved'
     });
     document.getElementById('statusMsg').textContent = 'Form cleared for a new profile.';
   });
@@ -1063,9 +1056,7 @@
       await saveProfileRecord(d);
       renderDirectory();
       renderQRCode(buildPublicUrl(d.slug, d));
-      document.getElementById('statusMsg').textContent = isAdmin
-        ? 'Profile saved successfully.'
-        : 'Profile submitted for admin approval.';
+      document.getElementById('statusMsg').textContent = 'Profile saved and published.';
     } catch (err) {
       document.getElementById('statusMsg').textContent = 'Error saving profile: ' + (err.message || err);
     }
