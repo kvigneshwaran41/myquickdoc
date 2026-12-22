@@ -157,7 +157,17 @@
       margin-bottom: 10px;
     }
     .p-name { font-size: 1.38rem; font-weight: 700; margin: 4px 0; }
-    .p-role { font-size: 0.94rem; color: var(--primary); font-weight: 600; margin-bottom: 8px; }
+    .p-role { font-size: 0.94rem; color: var(--primary); font-weight: 600; margin-bottom: 6px; }
+    .p-cat {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #eff6ff;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
     .p-bio { font-size: 0.9rem; color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
     .status-badge {
       display: inline-block;
@@ -255,7 +265,8 @@
       gap: 8px;
       align-items: center;
     }
-    .search-input { min-width: 240px; }
+    .search-input { min-width: 220px; }
+    .category-select { min-width: 260px; width: auto; }
     .tabs {
       display: flex;
       gap: 8px;
@@ -366,7 +377,7 @@
   <header class="topbar">
     <div class="brand">
       <h1>Digital Profile Directory</h1>
-      <p>Create shareable digital profiles, manage links, and generate QR codes instantly.</p>
+      <p>Create shareable digital profiles across writing, reading, science, defence, railways, education, medical, government &amp; business sectors.</p>
     </div>
     <div class="topbar-actions">
       <span class="mode-pill" id="modeBadge">Mode: Local Demo</span>
@@ -394,13 +405,18 @@
 
         <div class="row">
           <div class="form-group">
-            <label>Role / Profession</label>
-            <input type="text" id="role" placeholder="e.g. Visual Artist / Designer" />
+            <label>Category / Sector *</label>
+            <select id="category" required></select>
           </div>
           <div class="form-group">
-            <label>Photo URL</label>
-            <input type="url" id="photo" placeholder="https://example.com/photo.jpg" />
+            <label>Role / Profession</label>
+            <input type="text" id="role" placeholder="e.g. Writer / Reader / Scientist / Doctor" />
           </div>
+        </div>
+
+        <div class="form-group">
+          <label>Photo URL</label>
+          <input type="url" id="photo" placeholder="https://example.com/photo.jpg" />
         </div>
 
         <div class="form-group">
@@ -412,7 +428,7 @@
 
         <div class="form-group">
           <label>Short Bio</label>
-          <textarea id="bio" placeholder="Write a short introduction about your work, services, or background..."></textarea>
+          <textarea id="bio" placeholder="Write a short introduction about your work, services, studies, or organization..."></textarea>
         </div>
 
         <div class="row">
@@ -464,6 +480,7 @@
       <img id="prevPhoto" class="avatar" src="https://via.placeholder.com/150?text=Photo" alt="Profile Photo" />
       <div class="p-name" id="prevName">Your Name</div>
       <div class="p-role" id="prevRole">Role / Profession</div>
+      <div class="p-cat" id="prevCategory">General / Other</div>
       <div style="margin-bottom:8px;">
         <span class="status-badge status-approved" id="prevStatusBadge">approved</span>
       </div>
@@ -506,7 +523,8 @@
         <div style="font-size:0.85rem;color:var(--muted);" id="dirSubtitle">Showing approved public profiles.</div>
       </div>
       <div class="dir-toolbar">
-        <input type="search" id="searchInput" class="search-input" placeholder="Search name, role, location..." />
+        <select id="categoryFilter" class="category-select" aria-label="Filter by category"></select>
+        <input type="search" id="searchInput" class="search-input" placeholder="Search name, sector, location..." />
         <button type="button" class="btn btn-secondary btn-sm" id="exportJsonBtn">Export JSON</button>
         <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer;">
           Import JSON
@@ -582,18 +600,210 @@
   const DEMO_ADMIN_EMAIL = 'admin@example.com';
   const DEMO_ADMIN_PASS = 'admin123';
 
+  const CATEGORIES = [
+    // Writing, Reading & Literary Arts
+    'Writers & Authors',
+    'Readers & Book Reviewers',
+    'Novelists & Fiction Writers',
+    'Poets & Lyricists',
+    'Essayists & Columnists',
+    'Biographers & Memoirists',
+    'Screenwriters & Playwrights',
+    'Technical & Copywriters',
+    'Editors, Proofreaders & Translators',
+    'Book Clubs & Reading Communities',
+    'Literary Critics & Scholars',
+    'Literature, Writing & Publishing',
+
+    // Science, Research & Space
+    'Science (General)',
+    'Scientists & Researchers',
+    'Physics & Astronomy',
+    'Chemistry & Materials Science',
+    'Biology, Biotechnology & Genetics',
+    'Space Science & ISRO/Aerospace',
+    'Earth Science & Geology',
+    'Mathematics & Statistics',
+    'Scientific Research & Laboratories',
+    'Forensic Science & Criminology',
+    'Environmental Science & Climate',
+
+    // Education, School & Higher Learning
+    'Teachers & Educators',
+    'Headmasters & Principals',
+    'Professors & Academic Faculty',
+    'Students & Scholars',
+    'Colleges & Universities',
+    'Schools & K-12 Institutions',
+    'Education, Teaching & Coaching',
+    'Special Education & Counselors',
+    'Library & Information Science',
+    'Skill Training & Vocational Institutes',
+
+    // Defence, Military & Uniformed Services
+    'Military & Armed Forces',
+    'Indian Army / Infantry & Artillery',
+    'Indian Navy & Maritime Forces',
+    'Indian Air Force & Aviation Corps',
+    'Paramilitary & Border Forces (BSF/CRPF/CISF)',
+    'Defence Scientists & DRDO',
+    'Veterans & Ex-Servicemen',
+    'NCC & Cadets',
+
+    // Police, Law Enforcement & Security
+    'Police & Law Enforcement',
+    'Traffic Police & Road Safety',
+    'Cyber Crime & Intelligence Wing',
+    'Fire & Rescue Services',
+    'Home Guards & Civil Defence',
+    'Prisons & Correctional Services',
+    'Private Security & Bodyguards',
+
+    // Railways, Transport & Drivers
+    'Railway & Metro Services',
+    'Loco Pilots & Train Operations',
+    'Station Masters & Railway Staff',
+    'Railway Engineering & Signaling',
+    'Drivers (Car, Cab & Chauffeurs)',
+    'Bus Drivers & State Transport',
+    'Truck, Lorry & Heavy Vehicle Drivers',
+    'Auto, Delivery & Fleet Riders',
+    'Marine Captains & Sailors',
+    'Pilots & Flight Crew',
+    'Transport, Logistics & Supply Chain',
+
+    // Arts, Culture & Heritage
+    'Art & Painting',
+    'Abstract & Contemporary Art',
+    'Sculpture & Ceramics',
+    'Archaeology & Heritage Conservation',
+    'Museums, Archives & Curatorship',
+    'History, Epigraphy & Numismatics',
+    'Design & Creative',
+    'Graphic & Brand Design',
+    'UI/UX & Product Design',
+    'Photography & Videography',
+    'Film, Cinema & Direction',
+    'Music & Performing Arts',
+    'Dance, Theatre & Folk Arts',
+    'Architecture & Interior Design',
+    'Animation, VFX & Gaming',
+
+    // Medical, Mental Health & Wellness
+    'Doctors & Physicians',
+    'Surgeons & Specialists',
+    'Dentistry & Dental Clinics',
+    'Psychology, Counselling & Therapy',
+    'Psychiatry & Mental Health',
+    'Nursing & Allied Health',
+    'Pharmacy & Pharmaceuticals',
+    'Diagnostics, Labs & Radiology',
+    'Hospitals & Healthcare Networks',
+    'Wellness, Ayurveda & Siddha',
+    'Yoga, Naturopathy & Physiotherapy',
+    'Nutrition, Dietetics & Fitness',
+    'Sports & Athletics',
+
+    // Business Magnates, Leadership & Private Sector
+    'Business Magnates & Industrialists',
+    'Founders, CEOs & Entrepreneurs',
+    'Startups & Venture Builders',
+    'Private Sector Corporations',
+    'Conglomerates & Holding Companies',
+    'Investor Relations, VC & Private Equity',
+    'Corporate Governance & Board Advisors',
+    'Management & Strategy Consulting',
+    'Human Resources, Talent & Recruitment',
+    'Legal, Advocates & Judiciary',
+    'Chartered Accountants, Audit & Tax',
+    'Banking, Finance & Insurance',
+    'Stock Markets, Wealth & Investment',
+
+    // Government & Public Sector
+    'Government & Public Service (General)',
+    'Central & Union Ministries',
+    'State Government Departments',
+    'District Administration & Revenue',
+    'IAS, IPS, IFS & Civil Services',
+    'Municipal Corporations & Local Bodies',
+    'Panchayat & Rural Development',
+    'Public Sector Undertakings (PSUs)',
+    'Public Health & Government Hospitals',
+    'Public Works, Roads & Metro (PWD)',
+    'Forestry, Wildlife & Environment Dept.',
+    'Treasury, Audit & Election Offices',
+    'Diplomacy, Policy & Think Tanks',
+
+    // Technology, Media & Digital
+    'Technology, Software & IT',
+    'Artificial Intelligence & Data Science',
+    'Cybersecurity & Cloud Infrastructure',
+    'Electronics, Semiconductors & Hardware',
+    'Telecom & Networking',
+    'Digital Marketing, SEO & Growth',
+    'Media, Journalism & Broadcasting',
+    'Advertising, PR & Event Management',
+
+    // Trade, Commerce, Industry & Infrastructure
+    'Retail, Shops & Supermarkets',
+    'E-Commerce & Direct-to-Consumer',
+    'Wholesale, Distribution & Trading',
+    'Import, Export & Customs',
+    'Real Estate, Builders & Property',
+    'Construction, Civil & Structural Eng.',
+    'Mechanical, Electrical & Industrial Eng.',
+    'Manufacturing & Factory Operations',
+    'Textiles, Handloom & Apparel',
+    'Jewellery, Gems & Luxury Goods',
+    'Chemicals, Plastics & Packaging',
+    'Mining, Minerals & Metallurgy',
+    'Energy, Oil, Gas & Renewables',
+
+    // Hospitality, Food, Agriculture & Mobility
+    'Hospitality, Hotels & Resorts',
+    'Tourism, Travel & Heritage Guides',
+    'Restaurants, Cafes & Cloud Kitchens',
+    'Catering, Bakeries & Food Processing',
+    'Agriculture, Farming & Horticulture',
+    'Dairy, Poultry & Fisheries',
+    'Warehousing & Cold Chain',
+    'Automotive, Dealerships & EV Services',
+
+    // Community, Trades & Everyday Services
+    'Non-Profit, NGO & Philanthropy',
+    'Religious, Spiritual & Cultural Trusts',
+    'Trades, Technicians & Repairs',
+    'Plumbing, Electrical & HVAC Services',
+    'Carpentry, Masonry & Painting Works',
+    'Beauty, Salons & Grooming',
+    'Security, Facility & Housekeeping',
+    'Legal Aid, Notary & Documentation',
+    'General / Other'
+  ];
+
   const STORAGE_KEY = 'profileDirectoryEngV1';
-  const baseFields = ['profileId','name','slug','role','photo','bio','phone','email','address','website','showPhone','showEmail','showAddress'];
+  const baseFields = ['profileId','name','slug','category','role','photo','bio','phone','email','address','website','showPhone','showEmail','showAddress'];
 
   let supabase = null;
   let isAdmin = false;
   let activeFilter = 'all';
+  let activeCategory = 'all';
   let directory = [];
   let extraLinks = [{ label: 'Instagram', url: '' }];
 
   if (USE_SUPABASE) {
     supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
     document.getElementById('modeBadge').textContent = 'Mode: Supabase Cloud';
+  }
+
+  function populateCategorySelects() {
+    const formSelect = document.getElementById('category');
+    const filterSelect = document.getElementById('categoryFilter');
+
+    formSelect.innerHTML = CATEGORIES.map(c => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join('');
+    filterSelect.innerHTML =
+      `<option value="all">All Categories (${CATEGORIES.length})</option>` +
+      CATEGORIES.map(c => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join('');
   }
 
   function sanitizeUrl(url) {
@@ -638,6 +848,7 @@
     return {
       profileId: row.id || row.profileId || ('p_' + Date.now()),
       slug: row.slug || slugify(row.name),
+      category: row.category || 'General / Other',
       name: row.name || '',
       role: row.role || '',
       photo: row.photo || '',
@@ -681,6 +892,7 @@
     if (USE_SUPABASE && supabase) {
       const payload = {
         slug: approvedProfile.slug,
+        category: approvedProfile.category,
         name: approvedProfile.name,
         role: approvedProfile.role,
         photo: approvedProfile.photo,
@@ -808,6 +1020,7 @@
     });
     if (!data.profileId) data.profileId = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
     data.slug = slugify(data.slug || data.name);
+    data.category = data.category || 'General / Other';
     data.extraLinks = extraLinks
       .map(l => ({ label: (l.label || '').trim(), url: sanitizeUrl(l.url) }))
       .filter(l => l.url);
@@ -834,6 +1047,7 @@
     const d = getFormData();
     document.getElementById('prevName').textContent = d.name || 'Your Name';
     document.getElementById('prevRole').textContent = d.role || '';
+    document.getElementById('prevCategory').textContent = d.category || 'General / Other';
     document.getElementById('prevBio').textContent = d.bio || 'Your short biography will appear here.';
     document.getElementById('prevPhoto').src = d.photo || 'https://via.placeholder.com/150?text=Photo';
 
@@ -888,7 +1102,7 @@
     baseFields.forEach(id => {
       const el = document.getElementById(id);
       if (el.type === 'checkbox') el.checked = profile[id] !== undefined ? !!profile[id] : true;
-      else el.value = profile[id] || '';
+      else el.value = profile[id] || (id === 'category' ? 'General / Other' : '');
     });
     document.getElementById('profileStatus').value = 'approved';
     extraLinks = Array.isArray(profile.extraLinks) && profile.extraLinks.length
@@ -917,9 +1131,10 @@
     const visible = directory.filter(p => {
       if (!isAdmin && p.status !== 'approved') return false;
       if (isAdmin && activeFilter !== 'all' && p.status !== activeFilter) return false;
+      if (activeCategory !== 'all' && (p.category || 'General / Other') !== activeCategory) return false;
       if (!query) return true;
       const hay = [
-        p.name, p.slug, p.role, p.address, p.email, p.website,
+        p.name, p.slug, p.category, p.role, p.address, p.email, p.website,
         ...(Array.isArray(p.extraLinks) ? p.extraLinks.flatMap(l => [l.label, l.url]) : [])
       ].filter(Boolean).join(' ').toLowerCase();
       return hay.includes(query);
@@ -945,6 +1160,7 @@
             <span class="status-badge status-${escapeAttr(p.status)}">${escapeHtml(p.status)}</span>
           </div>
         </div>
+        <div class="dir-meta">Category: ${escapeHtml(p.category || 'General / Other')}</div>
         ${p.slug ? `<div class="dir-meta">Slug: /?u=${escapeHtml(p.slug)}</div>` : ''}
         ${p.address && p.showAddress !== false ? `<div class="dir-meta">Location: ${escapeHtml(p.address)}</div>` : ''}
         ${p.website ? `<div class="dir-meta">Website: ${escapeHtml(p.website.replace(/^https?:\/\//i, ''))}</div>` : ''}
@@ -980,6 +1196,8 @@
       btn.addEventListener('click', () => deleteProfileRecord(btn.dataset.del));
     });
   }
+
+  populateCategorySelects();
 
   document.getElementById('name').addEventListener('input', e => {
     const slugEl = document.getElementById('slug');
@@ -1041,7 +1259,7 @@
       thumbEl.style.display = 'none';
     }
     applyProfileToForm({
-      profileId: '', name: '', slug: '', role: '', photo: '', bio: '',
+      profileId: '', name: '', slug: '', category: 'General / Other', role: '', photo: '', bio: '',
       phone: '', email: '', address: '', website: '',
       showPhone: true, showEmail: true, showAddress: true,
       extraLinks: [{ label: 'Instagram', url: '' }], status: 'approved'
@@ -1060,6 +1278,11 @@
     } catch (err) {
       document.getElementById('statusMsg').textContent = 'Error saving profile: ' + (err.message || err);
     }
+  });
+
+  document.getElementById('categoryFilter').addEventListener('change', e => {
+    activeCategory = e.target.value;
+    renderDirectory();
   });
 
   document.getElementById('searchInput').addEventListener('input', renderDirectory);
@@ -1120,7 +1343,7 @@
     if (type === 'privacy') {
       legalTitle.textContent = 'Privacy Policy';
       legalBody.innerHTML =
-        '<p>We collect only the profile details you voluntarily submit (name, slug, role, photo URL, bio, contact fields, and links).</p>' +
+        '<p>We collect only the profile details you voluntarily submit (name, slug, category, role, photo URL, bio, contact fields, and links).</p>' +
         `<p>Fields marked as public may appear in the approved directory and vCard exports. To request edits or removal, email ${escapeHtml(REMOVAL_EMAIL)}.</p>`;
     } else {
       legalTitle.textContent = 'Terms & Conditions';
