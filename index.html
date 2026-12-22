@@ -370,8 +370,8 @@
     </div>
     <div class="topbar-actions">
       <span class="mode-pill" id="modeBadge">Mode: Local Demo</span>
-      <span class="mode-pill" id="adminBadge" style="display:none;background:#d1fae5;color:#065f46;">Admin Signed In</span>
-      <button type="button" class="btn btn-secondary btn-sm" id="openAdminBtn">Admin Login</button>
+      <span class="mode-pill" id="adminBadge" style="display:none;background:#d1fae5;color:#065f46;">Signed In</span>
+      <button type="button" class="btn btn-secondary btn-sm" id="openAdminBtn">Sign In</button>
       <button type="button" class="btn btn-outline btn-sm" id="logoutAdminBtn" style="display:none;">Sign Out</button>
     </div>
   </header>
@@ -537,14 +537,14 @@
 
 <div class="modal-backdrop" id="adminModal">
   <div class="modal">
-    <h2 style="margin-bottom:6px;">Admin Sign In</h2>
+    <h2 style="margin-bottom:6px;">Sign In</h2>
     <p style="font-size:0.85rem;color:var(--muted);margin-top:0;">
-      Sign in with your Supabase Admin account to manage directory entries.
+      Sign in with your Supabase account to edit or manage directory entries.
     </p>
     <form id="adminLoginForm">
       <div class="form-group">
-        <label>Admin Email</label>
-        <input type="email" id="adminEmail" placeholder="admin@example.com" required />
+        <label>Email</label>
+        <input type="email" id="adminEmail" placeholder="name@example.com" required />
       </div>
       <div class="form-group">
         <label>Password</label>
@@ -906,7 +906,7 @@
     document.getElementById('adminTabs').style.display = signedIn ? 'flex' : 'none';
     document.getElementById('submitBtn').textContent = 'Save Profile';
     document.getElementById('dirSubtitle').textContent = signedIn
-      ? 'Admin view: Edit, moderate, or delete profiles.'
+      ? 'Signed-in view: Edit, moderate, or delete profiles.'
       : 'Showing approved public profiles.';
   }
 
