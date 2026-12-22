@@ -1,126 +1,132 @@
 <!DOCTYPE html>
-<html lang="ta">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MyQuickDoc</title>
-  <!-- MQ Favicon (SVG data URI - தனி படம் தேவையில்லை) -->
+  <title>MyQuickDoc — Free Private PDF &amp; Image Tools</title>
+  <meta name="description" content="Free browser-only tools to compress images (MB to KB), convert JPG to PDF, and PDF to JPG. 100% private — files never leave your device." />
+  <!-- Blue MQ SVG Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='42' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-size='26' font-weight='700'%3EMQ%3C/text%3E%3C/svg%3E" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
   <style>
-    body{font-family:system-ui,sans-serif;background:#f8fafc;color:#0f172a;margin:0;padding:20px}
-    .wrap{max-width:720px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px}
-    h1{margin:0 0 6px;font-size:1.5rem}
-    .sub{color:#475569;margin:0 0 18px;font-size:.95rem}
-    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-    .tab{padding:9px 14px;border:1px solid #cbd5e1;background:#fff;border-radius:8px;cursor:pointer;font-weight:600}
-    .tab.active{background:#2563eb;color:#fff;border-color:#2563eb}
-    .panel{display:none}
-    .panel.active{display:block}
-    .box{border:2px dashed #94a3b8;border-radius:10px;padding:22px;text-align:center;cursor:pointer;margin:12px 0;background:#f8fafc}
-    button.go{width:100%;padding:12px;background:#2563eb;color:#fff;border:0;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer}
-    button.go:disabled{background:#94a3b8;cursor:not-allowed}
-    .status{margin-top:10px;color:#0f766e;font-weight:600}
-    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px}
-    .card{border:1px solid #e2e8f0;border-radius:8px;padding:6px;text-align:center}
-    .card img{width:100%;border-radius:4px}
-    .foot{margin-top:20px;font-size:.85rem;color:#64748b;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-    a{color:#2563eb;text-decoration:none}
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <h1>MyQuickDoc</h1>
-    <p class="sub">100% Browser-only • கோப்புகள் சர்வரில் சேமிக்கப்படாது</p>
-
-    <div class="tabs">
-      <button class="tab active" onclick="showTab('c',this)">MB → KB</button>
-      <button class="tab" onclick="showTab('j2p',this)">JPG → PDF</button>
-      <button class="tab" onclick="showTab('p2j',this)">PDF → JPG</button>
-    </div>
-
-    <div id="p-c" class="panel active">
-      <div class="box" onclick="cIn.click()">படத்தைத் தேர்ந்தெடுக்கவும் (JPG/PNG)</div>
-      <input id="cIn" type="file" accept="image/*" hidden />
-      <label>Target KB: <input id="cKb" type="number" value="50" min="5" max="5000" style="width:80px;padding:6px;margin-bottom:12px" /></label>
-      <button id="cGo" class="go" disabled>Compress &amp; Download</button>
-      <div id="cSt" class="status"></div>
-    </div>
-
-    <div id="p-j2p" class="panel">
-      <div class="box" onclick="jIn.click()">ஒன்று அல்லது பல படங்களைத் தேர்ந்தெடுக்கவும்</div>
-      <input id="jIn" type="file" accept="image/jpeg,image/png" multiple hidden />
-      <button id="jGo" class="go" disabled>Convert to PDF</button>
-      <div id="jSt" class="status"></div>
-    </div>
-
-    <div id="p-p2j" class="panel">
-      <div class="box" onclick="pIn.click()">PDF கோப்பைத் தேர்ந்தெடுக்கவும்</div>
-      <input id="pIn" type="file" accept="application/pdf" hidden />
-      <button id="pGo" class="go" disabled>Convert to JPG</button>
-      <div id="pSt" class="status"></div>
-      <div id="pOut" class="grid"></div>
-    </div>
-
-    <div class="foot">
-      <span>Contact: <a href="mailto:V4mercury@gmail.com">V4mercury@gmail.com</a></span>
-      <span>Client-side processing only</span>
-    </div>
-  </div>
-
-  <script>
-    function showTab(id, el){
-      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-      el.classList.add('active');
-      document.getElementById('p-'+id).classList.add('active');
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --success: #0f766e;
+      --radius: 14px;
     }
-    const dl=(blob,name)=>{const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
-
-    let cFile=null;
-    cIn.onchange=e=>{cFile=e.target.files[0];cGo.disabled=!cFile;cSt.textContent=cFile?cFile.name:'';};
-    cGo.onclick=async()=>{
-      const target=(+cKb.value||50)*1024;
-      const img=new Image();img.src=URL.createObjectURL(cFile);await new Promise(r=>img.onload=r);
-      const cv=document.createElement('canvas');let w=img.naturalWidth,h=img.naturalHeight;
-      cv.width=w;cv.height=h;const ctx=cv.getContext('2d');ctx.drawImage(img,0,0,w,h);
-      let q=0.9,blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',q));
-      while(blob.size>target&&q>0.1){q-=.08;blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',q));}
-      while(blob.size>target&&w>200){w=Math.round(w*.85);h=Math.round(h*.85);cv.width=w;cv.height=h;ctx.drawImage(img,0,0,w,h);blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',Math.max(.1,q)));}
-      dl(blob,cFile.name.replace(/\.[^.]+$/,'')+'-kb.jpg');
-      cSt.textContent='Done: '+(blob.size/1024).toFixed(1)+' KB';
-    };
-
-    let jFiles=[];
-    jIn.onchange=e=>{jFiles=[...e.target.files];jGo.disabled=!jFiles.length;jSt.textContent=jFiles.length+' file(s) selected';};
-    jGo.onclick=async()=>{
-      const {jsPDF}=window.jspdf;const pdf=new jsPDF();
-      for(let i=0;i<jFiles.length;i++){
-        const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(jFiles[i]);});
-        const img=new Image();img.src=url;await new Promise(r=>img.onload=r);
-        const ratio=Math.min((pdf.internal.pageSize.getWidth()-20)/img.width,(pdf.internal.pageSize.getHeight()-20)/img.height);
-        if(i>0)pdf.addPage();
-        pdf.addImage(url,'JPEG',10,10,img.width*ratio,img.height*ratio);
-      }
-      pdf.save('myquickdoc.pdf');jSt.textContent='PDF downloaded';
-    };
-
-    let pFile=null;
-    pIn.onchange=e=>{pFile=e.target.files[0];pGo.disabled=!pFile;pSt.textContent=pFile?pFile.name:'';pOut.innerHTML='';};
-    pGo.onclick=async()=>{
-      pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-      const pdf=await pdfjsLib.getDocument({data:await pFile.arrayBuffer()}).promise;
-      pOut.innerHTML='';
-      for(let i=1;i<=pdf.numPages;i++){
-        const page=await pdf.getPage(i);const vp=page.getViewport({scale:1.4});
-        const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
-        await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
-        const url=cv.toDataURL('image/jpeg',.9);
-        pOut.innerHTML+=`<div class="card"><img src="${url}"/><a href="${url}" download="page-${i}.jpg">Download ${i}</a></div>`;
-      }
-      pSt.textContent=pdf.numPages+' page(s) ready';
-    };
-  </script>
-</body>
-</html>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 14px;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.5px;
+    }
+    .brand-name {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .badge {
+      display: inline-block;
+      background: #e0ecff;
+      color: var(--primary-dark);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .tab {
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: 0.2s;
+    }
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .panel h2 {
+      font-size: 1.25rem;
+      margin-bottom: 4px;
+    }
+    .desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+    .drop-zone {
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: #f8fafc;
+      margin-bottom: 16px;
+      transition: 0.2s;
+    }
+    .drop-zone:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    
