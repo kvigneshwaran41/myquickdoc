@@ -1116,6 +1116,53 @@
   }
   renderDirectory();
 </script>
+<!-- Footer & Legal Modals (English UI) -->
+<footer style="margin-top:24px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:18px 22px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;font-size:0.86rem;color:#6b7280;">
+  <div>Digital Profile Directory — Public submissions require admin approval.</div>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;">
+    <a href="#privacy" id="openPrivacyLink" style="color:#1e40af;text-decoration:none;font-weight:600;">Privacy Policy</a>
+    <a href="#terms" id="openTermsLink" style="color:#1e40af;text-decoration:none;font-weight:600;">Terms & Conditions</a>
+    <a href="mailto:vpp88m@gmail.com?subject=Profile%20Removal%20Request" style="color:#1e40af;text-decoration:none;font-weight:600;">Report / Removal</a>
+  </div>
+</footer>
+
+<div class="modal-backdrop" id="legalModal">
+  <div class="modal" style="max-width:540px;">
+    <h2 id="legalTitle" style="margin-top:0;">Legal Notice</h2>
+    <div id="legalBody" style="font-size:0.9rem;line-height:1.6;color:#374151;max-height:60vh;overflow:auto;"></div>
+    <div style="margin-top:16px;text-align:right;">
+      <button type="button" class="btn btn-primary btn-sm" id="closeLegalBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const legalModal = document.getElementById('legalModal');
+    const legalTitle = document.getElementById('legalTitle');
+    const legalBody = document.getElementById('legalBody');
+
+    function openLegal(type) {
+      if (type === 'privacy') {
+        legalTitle.textContent = 'Privacy Policy';
+        legalBody.innerHTML =
+          '<p>We collect only the profile details you voluntarily submit (name, slug, role, photo URL, bio, contact fields, and links).</p>' +
+          '<p>Fields marked as public may appear in the approved directory and vCard exports. To request edits or removal, contact us via the Report / Removal link.</p>';
+      } else {
+        legalTitle.textContent = 'Terms & Conditions';
+        legalBody.innerHTML =
+          '<p>You confirm that you have the right to publish all submitted details, images, and links.</p>' +
+          '<p>Submissions may be reviewed, held pending, rejected, or removed if they are inaccurate, infringing, abusive, or unlawful.</p>';
+      }
+      legalModal.classList.add('open');
+    }
+
+    document.getElementById('openPrivacyLink')?.addEventListener('click', (e) => { e.preventDefault(); openLegal('privacy'); });
+    document.getElementById('openTermsLink')?.addEventListener('click', (e) => { e.preventDefault(); openLegal('terms'); });
+    document.getElementById('closeLegalBtn')?.addEventListener('click', () => legalModal.classList.remove('open'));
+    legalModal?.addEventListener('click', (e) => { if (e.target === legalModal) legalModal.classList.remove('open'); });
+  })();
+</script>
 
 </body>
 </html>
