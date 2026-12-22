@@ -406,7 +406,8 @@
         <div class="form-group">
           <label>Upload Photo (Max 3MB, JPG / PNG / WEBP)</label>
           <input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp" />
-          <div id="uploadStatus" style="font-size:0.8rem;color:var(--muted);margin-top:4px;"></div>
+          <div id="uploadStatus" style="font-size:0.9rem;font-weight:700;color:#1e40af;margin-top:6px;"></div>
+          <img id="uploadThumb" alt="Uploaded preview" style="display:none;width:72px;height:72px;object-fit:cover;border-radius:50%;margin-top:8px;border:2px solid #1e40af;" />
         </div>
 
         <div class="form-group">
@@ -1011,14 +1012,22 @@
     if (!file) return;
 
     try {
+      statusEl.style.color = '#1e40af';
       statusEl.textContent = 'Uploading photo...';
       const slugHint = document.getElementById('slug').value.trim() || document.getElementById('name').value.trim() || 'profile';
       const publicUrl = await uploadProfilePhoto(file, slugHint);
       const photoInput = document.getElementById('photo');
       photoInput.value = publicUrl;
       photoInput.dispatchEvent(new Event('input', { bubbles: true }));
-      statusEl.textContent = 'Photo ready.';
+      const thumbEl = document.getElementById('uploadThumb');
+      if (thumbEl) {
+        thumbEl.src = publicUrl;
+        thumbEl.style.display = 'block';
+      }
+      statusEl.style.color = '#059669';
+      statusEl.textContent = 'Photo uploaded & ready.';
     } catch (err) {
+      statusEl.style.color = '#dc2626';
       statusEl.textContent = err.message || 'Upload failed.';
       e.target.value = '';
     }
@@ -1033,6 +1042,11 @@
     document.getElementById('slug').dataset.touched = '';
     document.getElementById('photoFile').value = '';
     document.getElementById('uploadStatus').textContent = '';
+    const thumbEl = document.getElementById('uploadThumb');
+    if (thumbEl) {
+      thumbEl.src = '';
+      thumbEl.style.display = 'none';
+    }
     applyProfileToForm({
       profileId: '', name: '', slug: '', role: '', photo: '', bio: '',
       phone: '', email: '', address: '', website: '',
