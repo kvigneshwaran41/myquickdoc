@@ -169,6 +169,9 @@
       background: #fff; color: var(--ink); border: 1px solid var(--line); padding: 10px 13px;
       border-radius: 11px; font-weight: 600; cursor: pointer; font-size: 13px;
     }
+    .btn-secondary.active {
+      background: var(--accent); color: #fff; border-color: var(--accent);
+    }
     .status-note { font-size: 12px; color: var(--accent); font-weight: 600; min-height: 18px; }
 
     .content-section h2 { margin: 0 0 10px; font-size: 19px; }
@@ -282,7 +285,7 @@
             <canvas id="qrCanvas" width="320" height="320"></canvas>
             <div class="format-label">File Format :</div>
             <div class="actions">
-              <button type="button" class="btn-secondary" id="downloadPng">PNG</button>
+              <button type="button" class="btn-secondary active" id="downloadPng">PNG</button>
               <button type="button" class="btn-secondary" id="downloadJpg">JPG</button>
               <button type="button" class="btn-secondary" id="downloadSvg">SVG</button>
               <button type="button" class="btn-secondary" id="downloadPdf">PDF</button>
@@ -958,14 +961,29 @@
       }
     }
 
+    const formatButtons = {
+      png: document.getElementById("downloadPng"),
+      jpg: document.getElementById("downloadJpg"),
+      svg: document.getElementById("downloadSvg"),
+      pdf: document.getElementById("downloadPdf")
+    };
+
+    function setFormat(fmt) {
+      selectedFormat = fmt;
+      Object.entries(formatButtons).forEach(([key, btn]) => {
+        btn.classList.toggle("active", key === fmt);
+      });
+      setStatus(`${fmt.toUpperCase()} selected`);
+    }
+
     document.getElementById("fgColor").addEventListener("input", drawQR);
     document.getElementById("bgColor").addEventListener("input", drawQR);
     document.getElementById("qrSize").addEventListener("change", drawQR);
 
-    document.getElementById("downloadPng").addEventListener("click", () => { selectedFormat = "png"; setStatus("PNG selected"); });
-    document.getElementById("downloadJpg").addEventListener("click", () => { selectedFormat = "jpg"; setStatus("JPG selected"); });
-    document.getElementById("downloadSvg").addEventListener("click", () => { selectedFormat = "svg"; setStatus("SVG selected"); });
-    document.getElementById("downloadPdf").addEventListener("click", () => { selectedFormat = "pdf"; setStatus("PDF selected"); });
+    formatButtons.png.addEventListener("click", () => setFormat("png"));
+    formatButtons.jpg.addEventListener("click", () => setFormat("jpg"));
+    formatButtons.svg.addEventListener("click", () => setFormat("svg"));
+    formatButtons.pdf.addEventListener("click", () => setFormat("pdf"));
     document.getElementById("downloadQrMain").addEventListener("click", () => downloadByFormat(selectedFormat));
 
     document.getElementById("copyImage").addEventListener("click", async () => {
