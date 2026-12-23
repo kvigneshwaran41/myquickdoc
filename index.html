@@ -23,112 +23,149 @@
 
   <style>
     :root {
-      --bg: #f6f8fc;
+      --bg: #f4f7fb;
       --card: #ffffff;
       --ink: #0f172a;
       --muted: #475569;
       --line: #e2e8f0;
       --accent: #1d4ed8;
       --accent-soft: #eff6ff;
-      --radius: 16px;
+      --radius: 18px;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.6;
+      line-height: 1.55;
+      overflow-x: hidden;
     }
-    .wrap { max-width: 1020px; margin: 0 auto; padding: 20px 16px 48px; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 16px 14px 44px; }
+
     header {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
       background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-      padding: 14px 18px; margin-bottom: 20px;
+      padding: 12px 14px; margin-bottom: 16px;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .logo {
-      width: 44px; height: 44px; border-radius: 12px; background: var(--accent); color: #fff;
-      display: grid; place-items: center; font-weight: 800; font-size: 18px;
+      width: 42px; height: 42px; border-radius: 12px; background: var(--accent); color: #fff;
+      display: grid; place-items: center; font-weight: 800; font-size: 17px; flex-shrink: 0;
     }
-    .brand-title { font-weight: 800; font-size: 18px; }
-    .brand-sub { font-size: 12px; color: var(--muted); }
-    nav { display: flex; flex-wrap: wrap; gap: 8px; }
-    nav a, .btn-link {
-      text-decoration: none; color: var(--ink); font-size: 14px; font-weight: 600;
-      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff;
+    .brand-title { font-weight: 800; font-size: 17px; white-space: nowrap; }
+    .brand-sub { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    nav {
+      display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
     }
-    .btn-primary {
-      background: var(--accent); color: #fff; border: none; padding: 11px 16px;
-      border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 14px;
+    nav::-webkit-scrollbar { display: none; }
+    nav a {
+      text-decoration: none; color: var(--ink); font-size: 13px; font-weight: 600;
+      padding: 7px 11px; border-radius: 10px; border: 1px solid var(--line); background: #fff;
+      white-space: nowrap; flex-shrink: 0;
     }
-    .btn-secondary {
-      background: #fff; color: var(--ink); border: 1px solid var(--line); padding: 11px 14px;
-      border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 14px;
+    nav a.contact-pill {
+      background: var(--accent); color: #fff; border-color: var(--accent);
     }
+
     .hero {
       text-align: center; background: var(--card); border: 1px solid var(--line);
-      border-radius: var(--radius); padding: 28px 20px; margin-bottom: 18px;
+      border-radius: var(--radius); padding: 24px 18px; margin-bottom: 14px;
     }
     .pill {
       display: inline-block; background: var(--accent-soft); color: var(--accent);
-      padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; margin-bottom: 10px;
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 8px;
     }
-    h1 { margin: 6px 0 10px; font-size: clamp(28px, 5vw, 42px); line-height: 1.15; }
+    h1 { margin: 4px 0 8px; font-size: clamp(28px, 6vw, 44px); line-height: 1.12; }
     h1 span { color: var(--accent); }
-    .hero p { max-width: 720px; margin: 0 auto; color: var(--muted); }
+    .hero p { max-width: 700px; margin: 0 auto; color: var(--muted); font-size: 15px; }
 
     .ad-zone {
-      min-height: 96px; margin: 18px 0; padding: 10px;
-      background: var(--card); border: 1px dashed #cbd5e1; border-radius: 12px;
+      min-height: 76px; margin: 14px 0; padding: 10px 12px;
+      background: var(--card); border: 1px dashed #cbd5e1; border-radius: 14px;
       display: flex; align-items: center; justify-content: center; text-align: center;
       color: var(--muted); font-size: 12px;
     }
 
-    .grid-main { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 18px; }
-    @media (max-width: 820px) { .grid-main { grid-template-columns: 1fr; } }
+    .grid-main { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 16px; align-items: start; }
+    @media (max-width: 840px) { .grid-main { grid-template-columns: 1fr; } }
 
     .card {
       background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-      padding: 20px; margin-bottom: 18px;
+      padding: 18px; margin-bottom: 16px;
     }
-    .section-label { font-size: 12px; letter-spacing: 0.06em; font-weight: 700; color: var(--muted); margin-bottom: 10px; }
+    .section-label {
+      font-size: 11px; letter-spacing: 0.08em; font-weight: 700;
+      color: var(--muted); margin-bottom: 10px; text-transform: uppercase;
+    }
     .types { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
     .type-btn {
       border: 1px solid var(--line); background: #fff; color: var(--ink);
-      padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+      padding: 8px 12px; border-radius: 11px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
     .type-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
     .field { margin-bottom: 12px; }
     label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
-    input, textarea, select {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+    input[type="text"], input[type="url"], textarea, select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 11px;
       font-size: 14px; font-family: inherit; background: #fff; color: var(--ink);
     }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    input[type="color"] {
+      width: 100%; height: 44px; padding: 3px; border: 1px solid var(--line);
+      border-radius: 11px; background: #fff; cursor: pointer;
+    }
+
     .preview-box {
       display: flex; flex-direction: column; align-items: center; gap: 12px;
-      padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: #f8fafc;
+      padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #f8fafc;
     }
     .profile-card {
       width: 100%; display: flex; align-items: center; gap: 12px;
       background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
     }
     .profile-avatar {
-      width: 52px; height: 52px; border-radius: 50%; object-fit: cover;
+      width: 50px; height: 50px; border-radius: 50%; object-fit: cover;
       background: var(--accent-soft); border: 1px solid var(--line); flex-shrink: 0;
     }
+    #qrCanvas {
+      width: 100%; max-width: 260px; height: auto; aspect-ratio: 1 / 1;
+      border-radius: 12px; background: #fff; border: 1px solid var(--line);
+    }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; justify-content: center; }
-    .content-section h2 { margin-top: 0; font-size: 20px; }
-    details { border-top: 1px solid var(--line); padding: 10px 0; }
-    details summary { cursor: pointer; font-weight: 600; }
-    footer {
-      margin-top: 24px; padding: 18px; background: var(--card); border: 1px solid var(--line);
-      border-radius: var(--radius); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    .btn-primary {
+      background: var(--accent); color: #fff; border: none; padding: 11px 16px;
+      border-radius: 11px; font-weight: 700; cursor: pointer; font-size: 14px;
+    }
+    .btn-secondary {
+      background: #fff; color: var(--ink); border: 1px solid var(--line); padding: 10px 14px;
+      border-radius: 11px; font-weight: 600; cursor: pointer; font-size: 13px;
+    }
+
+    .content-section h2 { margin: 0 0 10px; font-size: 18px; }
+    .guide-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 760px) { .guide-grid { grid-template-columns: 1fr; } }
+    .guide-item {
+      border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: #fafcff;
       font-size: 13px; color: var(--muted);
     }
+    .guide-item strong { display: block; color: var(--ink); margin-bottom: 4px; }
+
+    details { border-top: 1px solid var(--line); padding: 10px 0; }
+    details:first-of-type { border-top: none; padding-top: 0; }
+    details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+    details p { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+
+    footer {
+      margin-top: 18px; padding: 16px 18px; background: var(--card); border: 1px solid var(--line);
+      border-radius: var(--radius); display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 10px; font-size: 13px; color: var(--muted);
+    }
     dialog {
-      border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; max-width: 560px; width: 92%;
+      border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; max-width: 520px; width: 92%;
     }
     dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
   </style>
@@ -148,7 +185,7 @@
         <a href="#guides">Guides</a>
         <a href="#faq">FAQ</a>
         <a href="#about">About</a>
-        <a href="#contact">Contact</a>
+        <a href="#contact" class="contact-pill">Contact</a>
       </nav>
     </header>
 
@@ -158,7 +195,6 @@
       <p>Create unlimited, high-resolution QR codes for URL, Wi-Fi, UPI Payment, vCard, WhatsApp, Profile with photo, Artwork, Catalogue, Exhibition and more. Runs directly in your browser.</p>
     </section>
 
-    <!-- AdSense Top Slot (Keep empty or replace with real AdSense <ins> after approval) -->
     <div class="ad-zone" aria-label="Advertisement">
       <span>Advertisement Space — Enable real Google AdSense code after domain &amp; approval</span>
     </div>
@@ -180,7 +216,7 @@
           </div>
         </div>
 
-        <div class="field">
+        <div class="field" style="margin-bottom:0;">
           <label for="qrSize">Resolution (px)</label>
           <select id="qrSize">
             <option value="256">256 × 256</option>
@@ -196,8 +232,8 @@
         <div class="preview-box">
           <div class="profile-card" id="profilePreview" style="display:none;">
             <img id="profileImgPreview" class="profile-avatar" alt="Profile photo preview" />
-            <div>
-              <div id="profileNamePreview" style="font-weight:700;">Your Name</div>
+            <div style="min-width:0;">
+              <div id="profileNamePreview" style="font-weight:700;font-size:14px;">Your Name</div>
               <div id="profileRolePreview" style="font-size:12px;color:var(--muted);">Role / Title</div>
             </div>
           </div>
@@ -216,9 +252,20 @@
 
     <section class="card content-section" id="guides">
       <h2>QR Code Usage Guides</h2>
-      <p><strong>UPI Payment QR:</strong> Add your UPI ID, payee name, and optional amount for instant retail or studio payments.</p>
-      <p><strong>Profile with Photo:</strong> Include a direct photo URL in the Profile tab so your card preview displays your portrait alongside a scannable contact link.</p>
-      <p><strong>Artwork, Catalogue &amp; Exhibition:</strong> Link gallery sheets, artist statements, or exhibition schedules for visitors at openings and studios.</p>
+      <div class="guide-grid">
+        <div class="guide-item">
+          <strong>UPI Payment QR</strong>
+          Add your UPI ID, payee name, and optional amount for instant retail or studio payments.
+        </div>
+        <div class="guide-item">
+          <strong>Profile with Photo</strong>
+          Add a direct photo URL in the Profile tab to display your portrait in the card preview.
+        </div>
+        <div class="guide-item">
+          <strong>Artwork &amp; Exhibitions</strong>
+          Link gallery sheets, artist statements, or catalogue pages for visitors at openings.
+        </div>
+      </div>
     </section>
 
     <section class="card content-section" id="faq">
@@ -233,22 +280,22 @@
       </details>
       <details>
         <summary>How do I make printed QR codes easy to scan?</summary>
-        <p>Maintain high contrast between foreground and background, keep quiet margins, and export at 512px or 800px for print.</p>
+        <p>Keep strong contrast between foreground and background, preserve margins, and export at 512px or 800px.</p>
       </details>
     </section>
 
     <section class="card content-section" id="about">
       <h2>About MQ QR Studio</h2>
-      <p>MQ QR Studio (MyQuickDoc) is a browser-based QR utility built for creators, studios, small businesses, and educators who need fast, reliable QR generation without paywalls.</p>
+      <p style="margin:0;font-size:14px;color:var(--muted);">MQ QR Studio (MyQuickDoc) is a browser-based QR utility built for creators, studios, small businesses, and educators who need fast, reliable QR generation without paywalls.</p>
     </section>
 
     <section class="card content-section" id="contact">
       <h2>Contact &amp; Policies</h2>
-      <p>Support &amp; inquiries: <a href="mailto:myquickdoc6@gmail.com">myquickdoc6@gmail.com</a></p>
-      <p>
+      <p style="margin:0 0 10px;font-size:14px;">Support &amp; inquiries: <a href="mailto:myquickdoc6@gmail.com">myquickdoc6@gmail.com</a></p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
         <button type="button" class="btn-secondary" id="openPrivacy">Privacy Policy</button>
         <button type="button" class="btn-secondary" id="openTerms">Terms of Use</button>
-      </p>
+      </div>
     </section>
 
     <footer>
@@ -258,8 +305,8 @@
   </div>
 
   <dialog id="policyDialog">
-    <h3 id="policyTitle">Privacy Policy</h3>
-    <p id="policyBody">Contact myquickdoc6@gmail.com for privacy or terms inquiries.</p>
+    <h3 id="policyTitle" style="margin-top:0;">Privacy Policy</h3>
+    <p id="policyBody" style="font-size:14px;color:var(--muted);">Contact myquickdoc6@gmail.com for privacy or terms inquiries.</p>
     <button type="button" class="btn-primary" id="closeDialog">Close</button>
   </dialog>
 
@@ -294,10 +341,10 @@
 
       if (activeType === "Profile") {
         dynamicFields.innerHTML = `
-          <div class="field"><label for="pName">Full Name</label><input id="pName" placeholder="K. Vigneshwaran" /></div>
-          <div class="field"><label for="pRole">Role / Title</label><input id="pRole" placeholder="Visual Artist & Painter" /></div>
-          <div class="field"><label for="pPhoto">Profile Photo URL (optional)</label><input id="pPhoto" placeholder="https://example.com/photo.jpg" /></div>
-          <div class="field"><label for="pUrl">Portfolio / Contact Link</label><input id="pUrl" placeholder="https://kvigneshwaran.in" /></div>
+          <div class="field"><label for="pName">Full Name</label><input type="text" id="pName" placeholder="K. Vigneshwaran" /></div>
+          <div class="field"><label for="pRole">Role / Title</label><input type="text" id="pRole" placeholder="Visual Artist & Painter" /></div>
+          <div class="field"><label for="pPhoto">Profile Photo URL (optional)</label><input type="url" id="pPhoto" placeholder="https://example.com/photo.jpg" /></div>
+          <div class="field"><label for="pUrl">Portfolio / Contact Link</label><input type="url" id="pUrl" placeholder="https://kvigneshwaran.in" /></div>
         `;
         ["pName", "pRole", "pPhoto", "pUrl"].forEach(id => {
           document.getElementById(id).addEventListener("input", () => {
@@ -313,15 +360,15 @@
 
       if (activeType === "UPI Payment") {
         dynamicFields.innerHTML = `
-          <div class="field"><label for="upiId">UPI ID</label><input id="upiId" placeholder="name@upi" /></div>
-          <div class="field"><label for="upiName">Payee Name</label><input id="upiName" placeholder="MQ QR Studio" /></div>
-          <div class="field"><label for="upiAmt">Amount (INR, optional)</label><input id="upiAmt" placeholder="500" /></div>
+          <div class="field"><label for="upiId">UPI ID</label><input type="text" id="upiId" placeholder="name@upi" /></div>
+          <div class="field"><label for="upiName">Payee Name</label><input type="text" id="upiName" placeholder="MQ QR Studio" /></div>
+          <div class="field"><label for="upiAmt">Amount (INR, optional)</label><input type="text" id="upiAmt" placeholder="500" /></div>
         `;
       } else if (activeType === "Wi-Fi") {
         dynamicFields.innerHTML = `
-          <div class="field"><label for="wifiSsid">Network Name (SSID)</label><input id="wifiSsid" placeholder="Studio_WiFi" /></div>
-          <div class="field"><label for="wifiPass">Password</label><input id="wifiPass" placeholder="password" /></div>
-          <label><input type="checkbox" id="wifiHidden" style="width:auto;" /> Hidden Network</label>
+          <div class="field"><label for="wifiSsid">Network Name (SSID)</label><input type="text" id="wifiSsid" placeholder="Studio_WiFi" /></div>
+          <div class="field"><label for="wifiPass">Password</label><input type="text" id="wifiPass" placeholder="password" /></div>
+          <label style="display:flex;align-items:center;gap:8px;font-weight:500;"><input type="checkbox" id="wifiHidden" /> Hidden Network</label>
         `;
       } else {
         dynamicFields.innerHTML = `
@@ -352,7 +399,6 @@
       return document.getElementById("mainVal")?.value.trim() || `https://myquickdoc.vercel.app/#${activeType.toLowerCase().replace(/\s+/g, "-")}`;
     }
 
-    // Lightweight deterministic matrix renderer for instant offline preview
     function drawQR() {
       const size = parseInt(document.getElementById("qrSize").value, 10);
       qrCanvas.width = size;
