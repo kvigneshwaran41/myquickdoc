@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Free QR Code Generate — MQ QR Studio | MyQuickDoc</title>
-  <meta name="description" content="Create unlimited, high-resolution QR codes for 19 types including URL, Wi-Fi, UPI Payment, vCard, WhatsApp, Profile with photo, Artwork, Catalogue, Exhibition and more, with guides, FAQ, and PNG/JPG/SVG/PDF export." />
+  <meta name="description" content="Create unlimited, high-resolution QR codes for 41 types including URL, Wi-Fi, UPI Payment, vCard, WhatsApp, Profile with photo, Artwork, Price list, Catalogue, Exhibition, Booking, Invoice, Counselling and more, with guides, FAQ, and PNG/JPG/SVG/PDF export." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://myquickdoc.vercel.app/" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='28' font-weight='700'%3EMQ%3C/text%3E%3C/svg%3E" />
@@ -122,10 +122,21 @@
       font-size: 14px; font-family: inherit; background: #fff; color: var(--ink);
     }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) { .row-2 { grid-template-columns: 1fr; } }
     input[type="color"] {
       width: 100%; height: 44px; padding: 3px; border: 1px solid var(--line);
       border-radius: 11px; background: #fff; cursor: pointer;
     }
+
+    .schema-table {
+      width: 100%; border-collapse: collapse; margin: 6px 0 14px; font-size: 13px;
+      background: #fafcff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    }
+    .schema-table th, .schema-table td {
+      padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top;
+    }
+    .schema-table th { background: var(--accent-soft); color: var(--accent); font-weight: 700; width: 34%; }
+    .schema-table tr:last-child th, .schema-table tr:last-child td { border-bottom: none; }
 
     .preview-box {
       display: flex; flex-direction: column; align-items: center; gap: 12px;
@@ -212,7 +223,7 @@
     <section class="hero">
       <div class="pill">100% Free • Unlimited Downloads • No Sign-up Required</div>
       <h1>Free QR Code <span>Generate</span></h1>
-      <p>Create unlimited, high-resolution QR codes for 19 formats including URL, Wi-Fi, UPI Payment, vCard, WhatsApp, Profile with photo, Artwork, Catalogue, Exhibition and more — paired with practical print, scanner, and studio guides.</p>
+      <p>Create unlimited, high-resolution QR codes for 41 formats including URL, Wi-Fi, UPI Payment, vCard, WhatsApp, Profile with photo, Artwork, Price list, Catalogue, Exhibition and more — paired with practical print, scanner, and studio guides.</p>
     </section>
 
     <div class="ad-zone" aria-label="Advertisement">
@@ -230,7 +241,7 @@
     <div data-view="generator">
       <div class="grid-main" id="generator">
         <section class="card">
-          <div class="section-label">SELECT QR CODE TYPE (19 TYPES)</div>
+          <div class="section-label">SELECT QR CODE TYPE (41 TYPES)</div>
           <div class="types" id="typeButtons"></div>
           <div id="dynamicFields"></div>
 
@@ -426,8 +437,180 @@
     const TYPES = [
       "URL", "Text", "Wi-Fi", "UPI Payment", "vCard", "WhatsApp", "Email", "SMS",
       "Phone", "Location", "Event", "Social Media", "App Link", "PDF / File",
-      "Artwork", "Profile", "Meeting", "Catalogue", "Exhibition"
+      "Artwork", "Price list", "Profile", "Meeting", "Catalogue", "Exhibition",
+      "Register", "For booking", "For Appointment", "For interview", "ticket booking",
+      "Results", "online class", "Circular", "Group member's", "Documents",
+      "Bio-data", "announcement", "Entry fee", "invoice", "Sale", "offer",
+      "Discount/offer", "News", "buy", "for Counselling", "online Application"
     ];
+
+    const TYPE_SCHEMAS = {
+      "Artwork": [
+        { id: "artName", label: "Artwork Name", placeholder: "Manam Series #04" },
+        { id: "artSize", label: "Size", placeholder: "16 x 20 in" },
+        { id: "artMedium", label: "Medium", placeholder: "Acrylic on Canvas" },
+        { id: "artPrice", label: "Price", placeholder: "₹23,000" },
+        { id: "artYear", label: "Year", placeholder: "2026" },
+        { id: "artUrl", label: "Reference / Link (optional)", type: "url", placeholder: "https://kvigneshwaran.in/works/manam" }
+      ],
+      "Price list": [
+        { id: "plTitle", label: "Catalog / Studio Name", placeholder: "Studio Price List" },
+        { id: "plItem", label: "Item / Series", placeholder: "16x20 Framed Abstract" },
+        { id: "plPrice", label: "Price", placeholder: "₹23,000" },
+        { id: "plNotes", label: "Commission / Tax / Terms", placeholder: "Incl. framing / 33% gallery terms" },
+        { id: "plUrl", label: "Full Price Sheet Link (optional)", type: "url", placeholder: "https://example.com/price-list" }
+      ],
+      "vCard": [
+        { id: "vcName", label: "Full Name", placeholder: "K. Vigneshwaran" },
+        { id: "vcRole", label: "Organization / Role", placeholder: "Visual Artist" },
+        { id: "vcPhone", label: "Phone", placeholder: "+91 98400 00000" },
+        { id: "vcEmail", label: "Email", placeholder: "name@example.com" },
+        { id: "vcWeb", label: "Website / Link", type: "url", placeholder: "https://kvigneshwaran.in" }
+      ],
+      "WhatsApp": [
+        { id: "waPhone", label: "WhatsApp Number (with country code)", placeholder: "919840000000" },
+        { id: "waMsg", label: "Pre-filled Message", placeholder: "Hello, I would like to inquire about..." }
+      ],
+      "Email": [
+        { id: "emTo", label: "To Email", placeholder: "studio@example.com" },
+        { id: "emSub", label: "Subject", placeholder: "Inquiry" },
+        { id: "emBody", label: "Message", placeholder: "Details..." }
+      ],
+      "SMS": [
+        { id: "smsPhone", label: "Mobile Number", placeholder: "+919840000000" },
+        { id: "smsText", label: "SMS Text", placeholder: "Confirming my visit" }
+      ],
+      "Phone": [
+        { id: "phNum", label: "Phone Number", placeholder: "+919840000000" }
+      ],
+      "Location": [
+        { id: "locPlace", label: "Venue / Place", placeholder: "Lalit Kala Akademi, Chennai" },
+        { id: "locCoords", label: "Lat,Lng or Maps Link", placeholder: "13.0604,80.2496" }
+      ],
+      "Event": [
+        { id: "evTitle", label: "Event Title", placeholder: "Solo Exhibition Opening" },
+        { id: "evDate", label: "Date & Time", placeholder: "2026-12-28 18:00" },
+        { id: "evVenue", label: "Venue", placeholder: "Chennai" },
+        { id: "evUrl", label: "RSVP / Link (optional)", type: "url", placeholder: "https://example.com/event" }
+      ],
+      "Catalogue": [
+        { id: "catTitle", label: "Catalogue Title", placeholder: "2026 Edition Catalogue" },
+        { id: "catEdition", label: "Edition / Ref", placeholder: "CAT-2026" },
+        { id: "catUrl", label: "Catalogue URL", type: "url", placeholder: "https://example.com/catalogue" }
+      ],
+      "Exhibition": [
+        { id: "exTitle", label: "Exhibition Name", placeholder: "Forms of Silence" },
+        { id: "exVenue", label: "Gallery / Venue", placeholder: "Lalit Kala Akademi" },
+        { id: "exDates", label: "Dates", placeholder: "Dec 2026 – Jan 2027" },
+        { id: "exUrl", label: "Curatorial Note / Link (optional)", type: "url", placeholder: "https://example.com/exhibition" }
+      ],
+      "Register": [
+        { id: "regEvent", label: "Program / Event", placeholder: "Workshop Registration" },
+        { id: "regDeadline", label: "Last Date", placeholder: "2026-12-30" },
+        { id: "regUrl", label: "Form Link", type: "url", placeholder: "https://example.com/register" }
+      ],
+      "For booking": [
+        { id: "bkService", label: "Service / Slot", placeholder: "Studio Visit" },
+        { id: "bkDate", label: "Date / Window", placeholder: "Mon–Fri, 10am–5pm" },
+        { id: "bkUrl", label: "Booking Link", type: "url", placeholder: "https://example.com/book" }
+      ],
+      "For Appointment": [
+        { id: "apPerson", label: "Doctor / Consultant / Desk", placeholder: "Curator Desk" },
+        { id: "apSlot", label: "Preferred Slot", placeholder: "2026-12-27 11:00" },
+        { id: "apContact", label: "Phone / Link", placeholder: "https://example.com/appointment" }
+      ],
+      "For interview": [
+        { id: "ivRole", label: "Position / Role", placeholder: "Assistant Curator" },
+        { id: "ivDate", label: "Date & Time", placeholder: "2026-12-29 10:30" },
+        { id: "ivMode", label: "Venue / Meeting Link", placeholder: "https://meet.example.com/room" }
+      ],
+      "ticket booking": [
+        { id: "tkShow", label: "Show / Pass Name", placeholder: "Gallery Pass" },
+        { id: "tkPrice", label: "Tier / Price", placeholder: "₹200" },
+        { id: "tkUrl", label: "Ticket Link", type: "url", placeholder: "https://example.com/tickets" }
+      ],
+      "Results": [
+        { id: "rsExam", label: "Exam / Selection", placeholder: "Grant Shortlist 2026" },
+        { id: "rsCode", label: "Batch / Ref", placeholder: "BATCH-A" },
+        { id: "rsUrl", label: "Results URL", type: "url", placeholder: "https://example.com/results" }
+      ],
+      "online class": [
+        { id: "clSubject", label: "Course / Topic", placeholder: "Abstract Composition" },
+        { id: "clSchedule", label: "Schedule", placeholder: "Sat 16:00 IST" },
+        { id: "clUrl", label: "Class Link", type: "url", placeholder: "https://meet.example.com/class" }
+      ],
+      "Circular": [
+        { id: "cirNo", label: "Circular No.", placeholder: "CIR/2026/14" },
+        { id: "cirDate", label: "Issue Date", placeholder: "2026-12-23" },
+        { id: "cirUrl", label: "Circular Link / Summary", placeholder: "https://example.com/circular.pdf" }
+      ],
+      "Group member's": [
+        { id: "gmGroup", label: "Group Name", placeholder: "Chennai Artists Collective" },
+        { id: "gmLead", label: "Coordinator", placeholder: "Coordinator Name" },
+        { id: "gmList", label: "Members / Notes", placeholder: "Member 1, Member 2..." }
+      ],
+      "Documents": [
+        { id: "docTitle", label: "Document Title", placeholder: "Portfolio & CV Packet" },
+        { id: "docRef", label: "Version / Date", placeholder: "v2026.12" },
+        { id: "docUrl", label: "Document URL", type: "url", placeholder: "https://example.com/doc.pdf" }
+      ],
+      "Bio-data": [
+        { id: "bioName", label: "Name", placeholder: "K. Vigneshwaran" },
+        { id: "bioQual", label: "Qualification / Practice", placeholder: "BFA, MFA / Contemporary Painter" },
+        { id: "bioLink", label: "Portfolio / CV Link", type: "url", placeholder: "https://kvigneshwaran.in" }
+      ],
+      "announcement": [
+        { id: "anHead", label: "Headline", placeholder: "New Studio Hours" },
+        { id: "anDate", label: "Effective Date", placeholder: "2026-12-26" },
+        { id: "anDetail", label: "Details / Link", placeholder: "https://example.com/notice" }
+      ],
+      "Entry fee": [
+        { id: "efEvent", label: "Entry For", placeholder: "Exhibition Admission" },
+        { id: "efFee", label: "Fee Amount", placeholder: "₹100" },
+        { id: "efPass", label: "Category / Notes", placeholder: "General / Student free" }
+      ],
+      "invoice": [
+        { id: "invNo", label: "Invoice No.", placeholder: "INV-2026-089" },
+        { id: "invClient", label: "Client / Buyer", placeholder: "Collector Name" },
+        { id: "invAmt", label: "Total Amount", placeholder: "₹23,000" },
+        { id: "invDue", label: "Due Date / Link", placeholder: "2026-12-31" }
+      ],
+      "Sale": [
+        { id: "slTitle", label: "Sale Campaign", placeholder: "Year-End Studio Sale" },
+        { id: "slRange", label: "Validity", placeholder: "Dec 23 – Dec 31, 2026" },
+        { id: "slUrl", label: "Sale Link", type: "url", placeholder: "https://example.com/sale" }
+      ],
+      "offer": [
+        { id: "ofTitle", label: "Offer Title", placeholder: "Framed Print Bundle" },
+        { id: "ofTerms", label: "Conditions", placeholder: "Valid on select editions" },
+        { id: "ofUrl", label: "Offer Link", type: "url", placeholder: "https://example.com/offer" }
+      ],
+      "Discount/offer": [
+        { id: "dcCode", label: "Promo Code / Discount", placeholder: "STUDIO15 — 15% OFF" },
+        { id: "dcValid", label: "Valid Until", placeholder: "2026-12-31" },
+        { id: "dcUrl", label: "Redeem Link", type: "url", placeholder: "https://example.com/discount" }
+      ],
+      "News": [
+        { id: "nwHead", label: "Headline", placeholder: "Publication Feature" },
+        { id: "nwSource", label: "Source / Date", placeholder: "Dec 2026" },
+        { id: "nwUrl", label: "Article URL", type: "url", placeholder: "https://example.com/news" }
+      ],
+      "buy": [
+        { id: "buyItem", label: "Item / Product", placeholder: "Original Abstract Canvas" },
+        { id: "buyPrice", label: "Price", placeholder: "₹23,000" },
+        { id: "buyUrl", label: "Checkout / Buy Link", type: "url", placeholder: "https://example.com/buy" }
+      ],
+      "for Counselling": [
+        { id: "cnProg", label: "Counseling Desk / Session", placeholder: "Admission Guidance" },
+        { id: "cnSlot", label: "Schedule / Code", placeholder: "Slot C-12" },
+        { id: "cnUrl", label: "Portal / Link", type: "url", placeholder: "https://example.com/counselling" }
+      ],
+      "online Application": [
+        { id: "oaForm", label: "Application Name", placeholder: "Residency Grant 2027" },
+        { id: "oaLast", label: "Deadline", placeholder: "2027-01-15" },
+        { id: "oaUrl", label: "Application URL", type: "url", placeholder: "https://example.com/apply" }
+      ]
+    };
 
     let activeType = "URL";
     let selectedFormat = "png";
@@ -436,6 +619,14 @@
     const qrCanvas = document.getElementById("qrCanvas");
     const ctx = qrCanvas.getContext("2d");
     const statusNote = document.getElementById("statusNote");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function setRoute(route) {
       const valid = ["all", "generator", "guides", "faq", "about", "contact"];
@@ -500,54 +691,113 @@
       });
     }
 
+    function updateSchemaTable(fields) {
+      const tbody = document.getElementById("schemaTableBody");
+      if (!tbody) return;
+      tbody.innerHTML = fields.map(f => {
+        const val = document.getElementById(f.id)?.value.trim() || "—";
+        return `<tr><th>${escapeHtml(f.label)}</th><td>${escapeHtml(val)}</td></tr>`;
+      }).join("");
+    }
+
     function renderFields() {
       const profilePreview = document.getElementById("profilePreview");
       profilePreview.style.display = activeType === "Profile" ? "flex" : "none";
 
       if (activeType === "Profile") {
+        const pFields = [
+          { id: "pName", label: "Full Name", placeholder: "K. Vigneshwaran" },
+          { id: "pRole", label: "Role / Title", placeholder: "Visual Artist & Painter" },
+          { id: "pPhoto", label: "Profile Photo URL (optional)", type: "url", placeholder: "https://example.com/photo.jpg" },
+          { id: "pUrl", label: "Portfolio / Contact Link", type: "url", placeholder: "https://kvigneshwaran.in" }
+        ];
         dynamicFields.innerHTML = `
-          <div class="field"><label for="pName">Full Name</label><input type="text" id="pName" placeholder="K. Vigneshwaran" /></div>
-          <div class="field"><label for="pRole">Role / Title</label><input type="text" id="pRole" placeholder="Visual Artist & Painter" /></div>
-          <div class="field"><label for="pPhoto">Profile Photo URL (optional)</label><input type="url" id="pPhoto" placeholder="https://example.com/photo.jpg" /></div>
-          <div class="field"><label for="pUrl">Portfolio / Contact Link</label><input type="url" id="pUrl" placeholder="https://kvigneshwaran.in" /></div>
+          ${pFields.map(f => `<div class="field"><label for="${f.id}">${f.label}</label><input type="${f.type || "text"}" id="${f.id}" placeholder="${f.placeholder}" /></div>`).join("")}
+          <table class="schema-table" aria-label="Profile details"><tbody id="schemaTableBody"></tbody></table>
         `;
-        ["pName", "pRole", "pPhoto", "pUrl"].forEach(id => {
-          document.getElementById(id).addEventListener("input", () => {
+        pFields.forEach(f => {
+          document.getElementById(f.id).addEventListener("input", () => {
             document.getElementById("profileNamePreview").textContent = document.getElementById("pName").value || "Your Name";
             document.getElementById("profileRolePreview").textContent = document.getElementById("pRole").value || "Role / Title";
             const photoUrl = document.getElementById("pPhoto").value.trim();
             if (photoUrl) document.getElementById("profileImgPreview").src = photoUrl;
+            updateSchemaTable(pFields);
             drawQR();
           });
         });
+        updateSchemaTable(pFields);
         return;
       }
 
       if (activeType === "UPI Payment") {
+        const uFields = [
+          { id: "upiId", label: "UPI ID", placeholder: "name@upi" },
+          { id: "upiName", label: "Payee Name", placeholder: "MQ QR Studio" },
+          { id: "upiAmt", label: "Amount (INR, optional)", placeholder: "500" }
+        ];
         dynamicFields.innerHTML = `
-          <div class="field"><label for="upiId">UPI ID</label><input type="text" id="upiId" placeholder="name@upi" /></div>
-          <div class="field"><label for="upiName">Payee Name</label><input type="text" id="upiName" placeholder="MQ QR Studio" /></div>
-          <div class="field"><label for="upiAmt">Amount (INR, optional)</label><input type="text" id="upiAmt" placeholder="500" /></div>
+          ${uFields.map(f => `<div class="field"><label for="${f.id}">${f.label}</label><input type="text" id="${f.id}" placeholder="${f.placeholder}" /></div>`).join("")}
+          <table class="schema-table" aria-label="UPI details"><tbody id="schemaTableBody"></tbody></table>
         `;
-      } else if (activeType === "Wi-Fi") {
+        uFields.forEach(f => document.getElementById(f.id).addEventListener("input", () => { updateSchemaTable(uFields); drawQR(); }));
+        updateSchemaTable(uFields);
+        return;
+      }
+
+      if (activeType === "Wi-Fi") {
+        const wFields = [
+          { id: "wifiSsid", label: "Network Name (SSID)", placeholder: "Studio_WiFi" },
+          { id: "wifiPass", label: "Password", placeholder: "password" }
+        ];
         dynamicFields.innerHTML = `
           <div class="field"><label for="wifiSsid">Network Name (SSID)</label><input type="text" id="wifiSsid" placeholder="Studio_WiFi" /></div>
           <div class="field"><label for="wifiPass">Password</label><input type="text" id="wifiPass" placeholder="password" /></div>
-          <label style="display:flex;align-items:center;gap:8px;font-weight:500;"><input type="checkbox" id="wifiHidden" /> Hidden Network</label>
+          <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin-bottom:10px;"><input type="checkbox" id="wifiHidden" /> Hidden Network</label>
+          <table class="schema-table" aria-label="Wi-Fi details"><tbody id="schemaTableBody"></tbody></table>
         `;
-      } else {
-        dynamicFields.innerHTML = `
-          <div class="field"><label for="mainVal">${activeType} Content / Link</label><textarea id="mainVal" rows="3" placeholder="Enter ${activeType} details or URL..."></textarea></div>
-        `;
+        ["wifiSsid", "wifiPass", "wifiHidden"].forEach(id => {
+          document.getElementById(id).addEventListener("input", () => {
+            const hiddenFlag = document.getElementById("wifiHidden").checked ? "Yes" : "No";
+            const tbody = document.getElementById("schemaTableBody");
+            if (tbody) {
+              tbody.innerHTML = `
+                <tr><th>${escapeHtml(wFields[0].label)}</th><td>${escapeHtml(document.getElementById("wifiSsid").value.trim() || "—")}</td></tr>
+                <tr><th>${escapeHtml(wFields[1].label)}</th><td>${escapeHtml(document.getElementById("wifiPass").value || "—")}</td></tr>
+                <tr><th>Hidden Network</th><td>${hiddenFlag}</td></tr>
+              `;
+            }
+            drawQR();
+          });
+        });
+        document.getElementById("wifiSsid").dispatchEvent(new Event("input"));
+        return;
       }
+
+      const customSchema = TYPE_SCHEMAS[activeType];
+      if (customSchema) {
+        dynamicFields.innerHTML = `
+          ${customSchema.map(f => `<div class="field"><label for="${f.id}">${f.label}</label><input type="${f.type || "text"}" id="${f.id}" placeholder="${f.placeholder}" /></div>`).join("")}
+          <table class="schema-table" aria-label="${escapeHtml(activeType)} details"><tbody id="schemaTableBody"></tbody></table>
+        `;
+        customSchema.forEach(f => {
+          document.getElementById(f.id).addEventListener("input", () => { updateSchemaTable(customSchema); drawQR(); });
+        });
+        updateSchemaTable(customSchema);
+        return;
+      }
+
+      dynamicFields.innerHTML = `
+        <div class="field"><label for="mainVal">${activeType} Content / Link</label><textarea id="mainVal" rows="3" placeholder="Enter ${activeType} details or URL..."></textarea></div>
+      `;
       dynamicFields.querySelectorAll("input,textarea").forEach(el => el.addEventListener("input", drawQR));
     }
 
     function getPayload() {
       if (activeType === "Profile") {
         const name = document.getElementById("pName")?.value.trim() || "";
+        const role = document.getElementById("pRole")?.value.trim() || "";
         const url = document.getElementById("pUrl")?.value.trim() || "https://myquickdoc.vercel.app/";
-        return `${name ? name + " - " : ""}${url}`;
+        return [name && `Name: ${name}`, role && `Role: ${role}`, `Link: ${url}`].filter(Boolean).join(" | ");
       }
       if (activeType === "UPI Payment") {
         const pa = encodeURIComponent(document.getElementById("upiId")?.value.trim() || "demo@upi");
@@ -561,7 +811,17 @@
         const h = document.getElementById("wifiHidden")?.checked ? "H:true;" : "";
         return `WIFI:T:WPA;S:${s};P:${p};${h};`;
       }
-      return document.getElementById("mainVal")?.value.trim() || `https://myquickdoc.vercel.app/#${activeType.toLowerCase().replace(/\s+/g, "-")}`;
+      const customSchema = TYPE_SCHEMAS[activeType];
+      if (customSchema) {
+        const lines = customSchema
+          .map(f => {
+            const v = document.getElementById(f.id)?.value.trim();
+            return v ? `${f.label}: ${v}` : "";
+          })
+          .filter(Boolean);
+        return lines.length ? `${activeType} | ${lines.join(" | ")}` : `https://myquickdoc.vercel.app/#${activeType.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+      }
+      return document.getElementById("mainVal")?.value.trim() || `https://myquickdoc.vercel.app/#${activeType.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
     }
 
     function drawQR() {
@@ -727,7 +987,7 @@
       const win = window.open("", "_blank");
       if (!win) return;
       const imgUrl = qrCanvas.toDataURL("image/png");
-      win.document.write(`<!doctype html><html><body style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:sans-serif;"><h2>${activeType} QR Code</h2><img src="${imgUrl}" style="width:320px;height:320px;"/><script>window.onload=()=>window.print();<\/script></body></html>`);
+      win.document.write(`<!doctype html><html><body style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:sans-serif;"><h2>${escapeHtml(activeType)} QR Code</h2><img src="${imgUrl}" style="width:320px;height:320px;"/><script>window.onload=()=>window.print();<\/script></body></html>`);
       win.document.close();
     });
 
