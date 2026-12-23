@@ -123,6 +123,10 @@
       width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 11px;
       font-size: 14px; font-family: inherit; background: #fff; color: var(--ink);
     }
+    input::placeholder, textarea::placeholder {
+      color: #94a3b8;
+      opacity: 1;
+    }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 560px) { .row-2 { grid-template-columns: 1fr; } }
     input[type="color"] {
@@ -491,7 +495,7 @@
       ],
       "Location": [
         { id: "locPlace", label: "Venue / Place", placeholder: "Lalit Kala Akademi, Chennai" },
-        { id: "locCoords", label: "Lat,Lng or Maps Link", placeholder: "13.0604,80.2496" }
+        { id: "locCoords", label: "Lat,Lng or Maps Link", placeholder: "https://maps.google.com/?q=13.0604,80.2496" }
       ],
       "Event": [
         { id: "evTitle", label: "Event Title", placeholder: "Solo Exhibition Opening" },
@@ -579,7 +583,7 @@
         { id: "invNo", label: "Invoice No.", placeholder: "INV-2026-089" },
         { id: "invClient", label: "Client / Buyer", placeholder: "Collector Name" },
         { id: "invAmt", label: "Total Amount", placeholder: "₹23,000" },
-        { id: "invDue", label: "Due Date / Link", placeholder: "2026-12-31" }
+        { id: "invDue", label: "Due Date / Link", placeholder: "https://example.com/invoice" }
       ],
       "Sale": [
         { id: "slTitle", label: "Sale Campaign", placeholder: "Year-End Studio Sale" },
@@ -617,6 +621,10 @@
         { id: "oaUrl", label: "Application URL", type: "url", placeholder: "https://example.com/apply" }
       ]
     };
+
+    const URL_DEFAULT_TYPES = new Set([
+      "URL", "Social Media", "App Link", "PDF / File", "Meeting"
+    ]);
 
     let activeType = "URL";
     let selectedFormat = "png";
@@ -792,8 +800,10 @@
         return;
       }
 
+      const isUrlDefault = URL_DEFAULT_TYPES.has(activeType);
+      const placeholderText = isUrlDefault ? "https://www.kvigneshwaran.in/" : `Enter ${activeType} details...`;
       dynamicFields.innerHTML = `
-        <div class="field"><label for="mainVal">${activeType} Content / Link</label><textarea id="mainVal" rows="3" placeholder="Enter ${activeType} details or URL..."></textarea></div>
+        <div class="field"><label for="mainVal">${activeType} Content / Link</label><textarea id="mainVal" rows="3" placeholder="${placeholderText}"></textarea></div>
       `;
       dynamicFields.querySelectorAll("input,textarea").forEach(el => el.addEventListener("input", drawQR));
     }
