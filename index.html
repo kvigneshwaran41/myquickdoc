@@ -143,10 +143,14 @@
       width: 100%; max-width: 260px; height: auto; aspect-ratio: 1 / 1;
       border-radius: 12px; background: #fff; border: 1px solid var(--line);
     }
+    .format-label {
+      width: 100%; text-align: left; font-size: 14px; font-weight: 700; color: var(--ink);
+    }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; justify-content: center; }
+    .download-row { width: 100%; display: flex; justify-content: center; margin-top: 2px; }
     .btn-primary {
-      background: var(--accent); color: #fff; border: none; padding: 10px 15px;
-      border-radius: 11px; font-weight: 700; cursor: pointer; font-size: 13px;
+      background: var(--accent); color: #fff; border: none; padding: 11px 22px;
+      border-radius: 11px; font-weight: 700; cursor: pointer; font-size: 14px;
     }
     .btn-secondary {
       background: #fff; color: var(--ink); border: 1px solid var(--line); padding: 10px 13px;
@@ -263,8 +267,8 @@
               </div>
             </div>
             <canvas id="qrCanvas" width="320" height="320"></canvas>
+            <div class="format-label">File Format :</div>
             <div class="actions">
-              <button type="button" class="btn-primary" id="downloadQrMain">Download QR</button>
               <button type="button" class="btn-secondary" id="downloadPng">PNG</button>
               <button type="button" class="btn-secondary" id="downloadJpg">JPG</button>
               <button type="button" class="btn-secondary" id="downloadSvg">SVG</button>
@@ -272,6 +276,9 @@
               <button type="button" class="btn-secondary" id="copyImage">Copy QR</button>
               <button type="button" class="btn-secondary" id="printQr">Print</button>
               <button type="button" class="btn-secondary" id="copyPayload">Copy Data</button>
+            </div>
+            <div class="download-row">
+              <button type="button" class="btn-primary" id="downloadQrMain">Download QR</button>
             </div>
             <div class="status-note" id="statusNote" aria-live="polite"></div>
           </div>
@@ -423,6 +430,7 @@
     ];
 
     let activeType = "URL";
+    let selectedFormat = "png";
     const typeButtons = document.getElementById("typeButtons");
     const dynamicFields = document.getElementById("dynamicFields");
     const qrCanvas = document.getElementById("qrCanvas");
@@ -668,28 +676,36 @@
       return new Blob(parts, { type: "application/pdf" });
     }
 
+    function downloadByFormat(fmt) {
+      if (fmt === "jpg") {
+        triggerDownload(getJpgCanvasDataUrl(), "jpg");
+      } else if (fmt === "svg") {
+        const size = qrCanvas.width;
+        const pngUrl = qrCanvas.toDataURL("image/png");
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><image href="${pngUrl}" width="${size}" height="${size}"/></svg>`;
+        const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        triggerDownload(url, "svg");
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } else if (fmt === "pdf") {
+        const blob = buildPdfBlobFromJpegDataUrl(getJpgCanvasDataUrl(), qrCanvas.width, qrCanvas.height);
+        const url = URL.createObjectURL(blob);
+        triggerDownload(url, "pdf");
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } else {
+        triggerDownload(qrCanvas.toDataURL("image/png"), "png");
+      }
+    }
+
     document.getElementById("fgColor").addEventListener("input", drawQR);
     document.getElementById("bgColor").addEventListener("input", drawQR);
     document.getElementById("qrSize").addEventListener("change", drawQR);
 
-    document.getElementById("downloadQrMain").addEventListener("click", () => triggerDownload(qrCanvas.toDataURL("image/png"), "png"));
-    document.getElementById("downloadPng").addEventListener("click", () => triggerDownload(qrCanvas.toDataURL("image/png"), "png"));
-    document.getElementById("downloadJpg").addEventListener("click", () => triggerDownload(getJpgCanvasDataUrl(), "jpg"));
-    document.getElementById("downloadSvg").addEventListener("click", () => {
-      const size = qrCanvas.width;
-      const pngUrl = qrCanvas.toDataURL("image/png");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><image href="${pngUrl}" width="${size}" height="${size}"/></svg>`;
-      const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      triggerDownload(url, "svg");
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    });
-    document.getElementById("downloadPdf").addEventListener("click", () => {
-      const blob = buildPdfBlobFromJpegDataUrl(getJpgCanvasDataUrl(), qrCanvas.width, qrCanvas.height);
-      const url = URL.createObjectURL(blob);
-      triggerDownload(url, "pdf");
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    });
+    document.getElementById("downloadPng").addEventListener("click", () => { selectedFormat = "png"; setStatus("PNG selected"); });
+    document.getElementById("downloadJpg").addEventListener("click", () => { selectedFormat = "jpg"; setStatus("JPG selected"); });
+    document.getElementById("downloadSvg").addEventListener("click", () => { selectedFormat = "svg"; setStatus("SVG selected"); });
+    document.getElementById("downloadPdf").addEventListener("click", () => { selectedFormat = "pdf"; setStatus("PDF selected"); });
+    document.getElementById("downloadQrMain").addEventListener("click", () => downloadByFormat(selectedFormat));
 
     document.getElementById("copyImage").addEventListener("click", async () => {
       if (!navigator.clipboard || !window.ClipboardItem) {
