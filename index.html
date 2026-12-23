@@ -887,7 +887,10 @@
       const a = document.createElement("a");
       a.download = `mq-qr-${activeType.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.${ext}`;
       a.href = dataUrl;
+      a.rel = "noopener";
+      document.body.appendChild(a);
       a.click();
+      a.remove();
       setStatus(`${ext.toUpperCase()} downloaded`);
     }
 
@@ -960,12 +963,12 @@
         const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         triggerDownload(url, "svg");
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
       } else if (fmt === "pdf") {
         const blob = buildPdfBlobFromJpegDataUrl(getJpgCanvasDataUrl(), qrCanvas.width, qrCanvas.height);
         const url = URL.createObjectURL(blob);
         triggerDownload(url, "pdf");
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
       } else {
         triggerDownload(qrCanvas.toDataURL("image/png"), "png");
       }
