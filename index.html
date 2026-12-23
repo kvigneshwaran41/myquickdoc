@@ -435,6 +435,7 @@
     <button type="button" class="btn-primary" id="closeDialog">Close</button>
   </dialog>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/2.0.4/qrcode.js"></script>
   <script>
     const TYPES = [
       "URL", "Text", "Wi-Fi", "UPI Payment", "vCard", "WhatsApp", "Email", "SMS",
@@ -826,143 +827,6 @@
       return document.getElementById("mainVal")?.value.trim() || `https://myquickdoc.vercel.app/#${activeType.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
     }
 
-    function buildQrMatrix(text) {
-      const utf8 = new TextEncoder().encode(text);
-      const capacities = [0, 17, 32, 53, 78, 106, 134];
-      const totalCodewords = [0, 26, 44, 70, 100, 134, 172];
-      const ecCodewords = [0, 7, 10, 15, 20, 26, 36];
-
-      let version = 0;
-      for (let v = 1; v <= 6; v++) {
-        if (utf8.length <= capacities[v]) { version = v; break; }
-      }
-      if (!version) return null;
-
-      const size = version * 4 + 17;
-      const matrix = Array.from({ length: size }, () => Array(size).fill(null));
-      const reserved = Array.from({ length: size }, () => Array(size).fill(false));
-
-      const placeFinder = (r, c) => {
-        for (let dr = -1; dr <= 7; dr++) {
-          for (let dc = -1; dc <= 7; dc++) {
-            const rr = r + dr, cc = c + dc;
-            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
-            const inBox = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
-            const border = dr === 0 || dr === 6 || dc === 0 || dc === 6;
-            const center = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
-            matrix[rr][cc] = inBox && (border || center);
-            reserved[rr][cc] = true;
-          }
-        }
-      };
-      placeFinder(0, 0);
-      placeFinder(0, size - 7);
-      placeFinder(size - 7, 0);
-
-      for (let i = 8; i < size - 8; i++) {
-        const bit = i % 2 === 0;
-        matrix[6][i] = bit; reserved[6][i] = true;
-        matrix[i][6] = bit; reserved[i][6] = true;
-      }
-
-      matrix[size - 8][8] = true;
-      reserved[size - 8][8] = true;
-
-      for (let i = 0; i < 9; i++) {
-        if (i < size) { reserved[8][i] = true; reserved[i][8] = true; }
-      }
-      for (let i = 0; i < 8; i++) {
-        reserved[8][size - 1 - i] = true;
-        reserved[size - 1 - i][8] = true;
-      }
-
-      const bits = [];
-      const pushBits = (val, len) => {
-        for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
-      };
-      pushBits(0b0100, 4);
-      pushBits(utf8.length, version < 10 ? 8 : 16);
-      for (const b of utf8) pushBits(b, 8);
-
-      const dataCap = (totalCodewords[version] - ecCodewords[version]) * 8;
-      while (bits.length < dataCap && bits.length < dataCap + 4) bits.push(0);
-      while (bits.length % 8 !== 0) bits.push(0);
-      const padBytes = [0xEC, 0x11];
-      let pIdx = 0;
-      while (bits.length < dataCap) {
-        pushBits(padBytes[pIdx % 2], 8);
-        pIdx++;
-      }
-
-      const exp = new Array(512), log = new Array(256);
-      let x = 1;
-      for (let i = 0; i < 255; i++) {
-        exp[i] = x; log[x] = i;
-        x <<= 1; if (x & 0x100) x ^= 0x11D;
-      }
-      for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
-      const mul = (a, b) => (a === 0 || b === 0) ? 0 : exp[(log[a] + log[b]) % 255];
-
-      const ecLen = ecCodewords[version];
-      const gen = [1];
-      for (let i = 0; i < ecLen; i++) {
-        const factor = [1, exp[i]];
-        const next = new Array(gen.length + 1).fill(0);
-        for (let a = 0; a < gen.length; a++) {
-          for (let b = 0; b < 2; b++) next[a + b] ^= mul(gen[a], factor[b]);
-        }
-        gen.splice(0, gen.length, ...next);
-      }
-
-      const dataBytes = [];
-      for (let i = 0; i < bits.length; i += 8) {
-        let val = 0;
-        for (let j = 0; j < 8; j++) val = (val << 1) | (bits[i + j] || 0);
-        dataBytes.push(val);
-      }
-      const msg = dataBytes.concat(new Array(ecLen).fill(0));
-      for (let i = 0; i < dataBytes.length; i++) {
-        const coef = msg[i];
-        if (coef !== 0) {
-          for (let j = 0; j < gen.length; j++) msg[i + j] ^= mul(coef, gen[j]);
-        }
-      }
-      const allBytes = dataBytes.concat(msg.slice(dataBytes.length));
-
-      const finalBits = [];
-      for (const byte of allBytes) {
-        for (let i = 7; i >= 0; i--) finalBits.push((byte >> i) & 1);
-      }
-
-      let bitIdx = 0;
-      let dir = -1;
-      for (let col = size - 1; col > 0; col -= 2) {
-        if (col === 6) col--;
-        for (let row = dir === -1 ? size - 1 : 0; row >= 0 && row < size; row += dir) {
-          for (let cOff = 0; cOff < 2; cOff++) {
-            const c = col - cOff;
-            if (reserved[row][c]) continue;
-            const bit = finalBits[bitIdx++] || 0;
-            const masked = (row + c) % 2 === 0 ? (bit ^ 1) : bit;
-            matrix[row][c] = masked === 1;
-          }
-        }
-        dir *= -1;
-      }
-
-      const fmt = 0x77C0;
-      for (let i = 0; i < 6; i++) matrix[8][i] = ((fmt >> (14 - i)) & 1) === 1;
-      matrix[8][7] = ((fmt >> 8) & 1) === 1;
-      matrix[8][8] = ((fmt >> 7) & 1) === 1;
-      matrix[7][8] = ((fmt >> 6) & 1) === 1;
-      for (let i = 0; i < 6; i++) matrix[5 - i][8] = ((fmt >> i) & 1) === 1;
-
-      for (let i = 0; i < 7; i++) matrix[size - 1 - i][8] = ((fmt >> (14 - i)) & 1) === 1;
-      for (let i = 0; i < 8; i++) matrix[8][size - 8 + i] = ((fmt >> (7 - i)) & 1) === 1;
-
-      return matrix;
-    }
-
     function drawQR() {
       const size = parseInt(document.getElementById("qrSize").value, 10);
       qrCanvas.width = size;
@@ -974,22 +838,35 @@
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, size, size);
 
-      const matrix = buildQrMatrix(payload);
-      if (!matrix) {
-        setStatus("Text too long for QR v6");
+      if (typeof qrcode !== "function") {
+        setStatus("QR library failed to load");
         return;
       }
-      const cells = matrix.length;
-      const pad = Math.floor(size * 0.08);
-      const cellSize = (size - pad * 2) / cells;
 
-      ctx.fillStyle = fg;
-      for (let r = 0; r < cells; r++) {
-        for (let c = 0; c < cells; c++) {
-          if (matrix[r][c]) {
-            ctx.fillRect(pad + c * cellSize, pad + r * cellSize, Math.ceil(cellSize), Math.ceil(cellSize));
+      try {
+        const qr = qrcode(0, "M");
+        qr.addData(payload);
+        qr.make();
+
+        const count = qr.getModuleCount();
+        const pad = Math.floor(size * 0.08);
+        const cellSize = (size - pad * 2) / count;
+
+        ctx.fillStyle = fg;
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+              ctx.fillRect(
+                Math.floor(pad + c * cellSize),
+                Math.floor(pad + r * cellSize),
+                Math.ceil(cellSize),
+                Math.ceil(cellSize)
+              );
+            }
           }
         }
+      } catch (_) {
+        setStatus("Unable to encode QR data");
       }
     }
 
