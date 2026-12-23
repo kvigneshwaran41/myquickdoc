@@ -90,9 +90,7 @@
       color: var(--muted); font-size: 12px;
     }
 
-    .route-bar {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
-    }
+    .route-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .route-btn {
       border: 1px solid var(--line); background: var(--card); color: var(--ink);
       padding: 8px 13px; border-radius: 11px; font-size: 13px; font-weight: 600; cursor: pointer;
@@ -266,7 +264,8 @@
             </div>
             <canvas id="qrCanvas" width="320" height="320"></canvas>
             <div class="actions">
-              <button type="button" class="btn-primary" id="downloadPng">PNG</button>
+              <button type="button" class="btn-primary" id="downloadQrMain">Download QR</button>
+              <button type="button" class="btn-secondary" id="downloadPng">PNG</button>
               <button type="button" class="btn-secondary" id="downloadJpg">JPG</button>
               <button type="button" class="btn-secondary" id="downloadSvg">SVG</button>
               <button type="button" class="btn-secondary" id="downloadPdf">PDF</button>
@@ -661,7 +660,8 @@
       pushStr("endstream\nendobj\n");
 
       const xrefStart = length;
-      pushStr("xref\n0 6\n0000000000 65535 f \n");
+      pushStr("xref\n0 6\n");
+      pushStr("0000000000 65535 f \n");
       for (let i = 1; i <= 5; i++) pushStr(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
       pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
 
@@ -672,6 +672,7 @@
     document.getElementById("bgColor").addEventListener("input", drawQR);
     document.getElementById("qrSize").addEventListener("change", drawQR);
 
+    document.getElementById("downloadQrMain").addEventListener("click", () => triggerDownload(qrCanvas.toDataURL("image/png"), "png"));
     document.getElementById("downloadPng").addEventListener("click", () => triggerDownload(qrCanvas.toDataURL("image/png"), "png"));
     document.getElementById("downloadJpg").addEventListener("click", () => triggerDownload(getJpgCanvasDataUrl(), "jpg"));
     document.getElementById("downloadSvg").addEventListener("click", () => {
