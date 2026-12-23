@@ -629,6 +629,7 @@
     let activeType = "URL";
     let selectedFormat = "png";
     let downloadCounter = 0;
+    const activeObjectUrls = new Set();
     const typeButtons = document.getElementById("typeButtons");
     const dynamicFields = document.getElementById("dynamicFields");
     const qrCanvas = document.getElementById("qrCanvas");
@@ -885,20 +886,27 @@
     }
 
     function triggerDownload(href, ext, isObjectUrl) {
+      document.querySelectorAll("a[data-qr-dl='1']").forEach(el => el.remove());
       downloadCounter += 1;
       const base = activeType.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-      const suffix = downloadCounter > 1 ? `-${downloadCounter}` : "";
+      const filename = `mq-qr-${base}-${Date.now()}-${downloadCounter}.${ext}`;
       const a = document.createElement("a");
-      a.download = `mq-qr-${base}${suffix}.${ext}`;
+      a.setAttribute("data-qr-dl", "1");
+      a.download = filename;
       a.href = href;
       a.rel = "noopener";
-      a.style.display = "none";
+      a.style.position = "fixed";
+      a.style.left = "-9999px";
       document.body.appendChild(a);
-      a.click();
-      setTimeout(() => {
-        a.remove();
-        if (isObjectUrl) URL.revokeObjectURL(href);
-      }, 60000);
+      a.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
+      if (isObjectUrl) {
+        activeObjectUrls.add(href);
+        setTimeout(() => {
+          activeObjectUrls.delete(href);
+          URL.revokeObjectURL(href);
+        }, 120000);
+      }
+      setTimeout(() => a.remove(), 3000);
       setStatus(`${ext.toUpperCase()} downloaded`);
     }
 
@@ -967,18 +975,7 @@
 
     function downloadByFormat(fmt) {
       if (fmt === "jpg") {
-        const temp = getJpgCanvas();
-        if (temp.toBlob) {
-          temp.toBlob((blob) => {
-            if (!blob) {
-              triggerDownload(temp.toDataURL("image/jpeg", 0.95), "jpg", false);
-              return;
-            }
-            triggerDownload(URL.createObjectURL(blob), "jpg", true);
-          }, "image/jpeg", 0.95);
-        } else {
-          triggerDownload(temp.toDataURL("image/jpeg", 0.95), "jpg", false);
-        }
+        triggerDownload(getJpgCanvasDataUrl(), "jpg", false);
       } else if (fmt === "svg") {
         const size = qrCanvas.width;
         const pngUrl = qrCanvas.toDataURL("image/png");
@@ -991,17 +988,7 @@
         const url = URL.createObjectURL(blob);
         triggerDownload(url, "pdf", true);
       } else {
-        if (qrCanvas.toBlob) {
-          qrCanvas.toBlob((blob) => {
-            if (!blob) {
-              triggerDownload(qrCanvas.toDataURL("image/png"), "png", false);
-              return;
-            }
-            triggerDownload(URL.createObjectURL(blob), "png", true);
-          }, "image/png");
-        } else {
-          triggerDownload(qrCanvas.toDataURL("image/png"), "png", false);
-        }
+        triggerDownload(qrCanvas.toDataURL("image/png"), "png", false);
       }
     }
 
