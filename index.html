@@ -49,11 +49,11 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 10px 16px;
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 12px 14px;
+      padding: 12px 16px;
       margin-bottom: 16px;
     }
     .brand {
@@ -69,36 +69,39 @@
     }
     .brand-title { font-weight: 800; font-size: 17px; white-space: nowrap; }
     .brand-sub { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
     nav {
       display: flex;
-      flex-wrap: nowrap;
-      gap: 6px;
-      overflow-x: auto;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 14px;
       max-width: 100%;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
     }
-    nav::-webkit-scrollbar { display: none; }
     nav a {
-      text-decoration: none; color: var(--ink); font-size: 13px; font-weight: 600;
-      padding: 7px 11px; border-radius: 10px; border: 1px solid var(--line); background: #fff;
-      white-space: nowrap; flex-shrink: 0;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 4px 0;
+      border: none;
+      background: transparent;
+      white-space: nowrap;
     }
-    nav a.contact-pill {
-      background: var(--accent); color: #fff; border-color: var(--accent);
-    }
+    nav a:hover, nav a:focus-visible { color: var(--ink); }
+    nav a.contact-pill { color: var(--accent); font-weight: 700; }
 
     @media (max-width: 640px) {
       header {
         flex-direction: column;
-        align-items: stretch;
-      }
-      .brand {
-        width: 100%;
+        align-items: flex-start;
+        gap: 8px;
       }
       nav {
         width: 100%;
-        padding-bottom: 2px;
+        gap: 4px 12px;
+      }
+      nav a {
+        font-size: 13px;
       }
     }
 
@@ -169,13 +172,14 @@
     }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; justify-content: center; }
     .btn-primary {
-      background: var(--accent); color: #fff; border: none; padding: 11px 16px;
-      border-radius: 11px; font-weight: 700; cursor: pointer; font-size: 14px;
+      background: var(--accent); color: #fff; border: none; padding: 10px 15px;
+      border-radius: 11px; font-weight: 700; cursor: pointer; font-size: 13px;
     }
     .btn-secondary {
-      background: #fff; color: var(--ink); border: 1px solid var(--line); padding: 10px 14px;
+      background: #fff; color: var(--ink); border: 1px solid var(--line); padding: 10px 13px;
       border-radius: 11px; font-weight: 600; cursor: pointer; font-size: 13px;
     }
+    .status-note { font-size: 12px; color: var(--accent); font-weight: 600; min-height: 18px; }
 
     .content-section h2 { margin: 0 0 10px; font-size: 18px; }
     .guide-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
@@ -271,9 +275,14 @@
           </div>
           <canvas id="qrCanvas" width="320" height="320"></canvas>
           <div class="actions">
-            <button type="button" class="btn-primary" id="downloadPng">Download PNG</button>
+            <button type="button" class="btn-primary" id="downloadPng">PNG</button>
+            <button type="button" class="btn-secondary" id="downloadJpg">JPG</button>
+            <button type="button" class="btn-secondary" id="downloadSvg">SVG</button>
+            <button type="button" class="btn-secondary" id="copyImage">Copy QR</button>
+            <button type="button" class="btn-secondary" id="printQr">Print</button>
             <button type="button" class="btn-secondary" id="copyPayload">Copy Data</button>
           </div>
+          <div class="status-note" id="statusNote" aria-live="polite"></div>
         </div>
       </aside>
     </div>
@@ -354,6 +363,13 @@
     const dynamicFields = document.getElementById("dynamicFields");
     const qrCanvas = document.getElementById("qrCanvas");
     const ctx = qrCanvas.getContext("2d");
+    const statusNote = document.getElementById("statusNote");
+
+    function setStatus(msg) {
+      statusNote.textContent = msg;
+      clearTimeout(setStatus._t);
+      setStatus._t = setTimeout(() => { statusNote.textContent = ""; }, 2500);
+    }
 
     function renderTypes() {
       typeButtons.innerHTML = "";
@@ -476,19 +492,72 @@
       }
     }
 
+    function triggerDownload(dataUrl, ext) {
+      const a = document.createElement("a");
+      a.download = `mq-qr-${activeType.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.${ext}`;
+      a.href = dataUrl;
+      a.click();
+      setStatus(`${ext.toUpperCase()} downloaded`);
+    }
+
     document.getElementById("fgColor").addEventListener("input", drawQR);
     document.getElementById("bgColor").addEventListener("input", drawQR);
     document.getElementById("qrSize").addEventListener("change", drawQR);
 
     document.getElementById("downloadPng").addEventListener("click", () => {
-      const a = document.createElement("a");
-      a.download = `mq-qr-${activeType.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
-      a.href = qrCanvas.toDataURL("image/png");
-      a.click();
+      triggerDownload(qrCanvas.toDataURL("image/png"), "png");
+    });
+
+    document.getElementById("downloadJpg").addEventListener("click", () => {
+      const temp = document.createElement("canvas");
+      temp.width = qrCanvas.width;
+      temp.height = qrCanvas.height;
+      const tctx = temp.getContext("2d");
+      tctx.fillStyle = document.getElementById("bgColor").value || "#ffffff";
+      tctx.fillRect(0, 0, temp.width, temp.height);
+      tctx.drawImage(qrCanvas, 0, 0);
+      triggerDownload(temp.toDataURL("image/jpeg", 0.92), "jpg");
+    });
+
+    document.getElementById("downloadSvg").addEventListener("click", () => {
+      const size = qrCanvas.width;
+      const pngUrl = qrCanvas.toDataURL("image/png");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><image href="${pngUrl}" width="${size}" height="${size}"/></svg>`;
+      const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      triggerDownload(url, "svg");
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    document.getElementById("copyImage").addEventListener("click", async () => {
+      if (!navigator.clipboard || !window.ClipboardItem) {
+        setStatus("Copy QR not supported on this browser");
+        return;
+      }
+      qrCanvas.toBlob(async (blob) => {
+        if (!blob) return;
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+          setStatus("QR image copied");
+        } catch (_) {
+          setStatus("Unable to copy image");
+        }
+      }, "image/png");
+    });
+
+    document.getElementById("printQr").addEventListener("click", () => {
+      const win = window.open("", "_blank");
+      if (!win) return;
+      const imgUrl = qrCanvas.toDataURL("image/png");
+      win.document.write(`<!doctype html><html><body style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:sans-serif;"><h2>${activeType} QR Code</h2><img src="${imgUrl}" style="width:320px;height:320px;"/><script>window.onload=()=>window.print();<\/script></body></html>`);
+      win.document.close();
     });
 
     document.getElementById("copyPayload").addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(getPayload()); } catch (_) {}
+      try {
+        await navigator.clipboard.writeText(getPayload());
+        setStatus("Payload copied");
+      } catch (_) {}
     });
 
     const dialog = document.getElementById("policyDialog");
