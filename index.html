@@ -278,6 +278,7 @@
             <button type="button" class="btn-primary" id="downloadPng">PNG</button>
             <button type="button" class="btn-secondary" id="downloadJpg">JPG</button>
             <button type="button" class="btn-secondary" id="downloadSvg">SVG</button>
+            <button type="button" class="btn-secondary" id="downloadPdf">PDF</button>
             <button type="button" class="btn-secondary" id="copyImage">Copy QR</button>
             <button type="button" class="btn-secondary" id="printQr">Print</button>
             <button type="button" class="btn-secondary" id="copyPayload">Copy Data</button>
@@ -500,6 +501,78 @@
       setStatus(`${ext.toUpperCase()} downloaded`);
     }
 
+    function getJpgCanvasDataUrl() {
+      const temp = document.createElement("canvas");
+      temp.width = qrCanvas.width;
+      temp.height = qrCanvas.height;
+      const tctx = temp.getContext("2d");
+      tctx.fillStyle = document.getElementById("bgColor").value || "#ffffff";
+      tctx.fillRect(0, 0, temp.width, temp.height);
+      tctx.drawImage(qrCanvas, 0, 0);
+      return temp.toDataURL("image/jpeg", 0.95);
+    }
+
+    function buildPdfBlobFromJpegDataUrl(jpgDataUrl, widthPx, heightPx) {
+      const base64 = jpgDataUrl.split(",")[1];
+      const binary = atob(base64);
+      const imgBytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) imgBytes[i] = binary.charCodeAt(i);
+
+      const pageW = 595.28;
+      const pageH = 841.89;
+      const boxSize = Math.min(360, pageW - 120);
+      const x = (pageW - boxSize) / 2;
+      const y = (pageH - boxSize) / 2;
+
+      const enc = new TextEncoder();
+      const parts = [];
+      const offsets = [0];
+      let length = 0;
+
+      const pushStr = (s) => {
+        const b = enc.encode(s);
+        parts.push(b);
+        length += b.length;
+      };
+      const pushBytes = (b) => {
+        parts.push(b);
+        length += b.length;
+      };
+
+      pushStr("%PDF-1.4\n");
+
+      offsets.push(length);
+      pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+      offsets.push(length);
+      pushStr("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+
+      offsets.push(length);
+      pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+
+      offsets.push(length);
+      pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${widthPx} /Height ${heightPx} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
+      pushBytes(imgBytes);
+      pushStr("\nendstream\nendobj\n");
+
+      const contentStream = `q ${boxSize.toFixed(2)} 0 0 ${boxSize.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /Im0 Do Q\n`;
+      const contentBytes = enc.encode(contentStream);
+      offsets.push(length);
+      pushStr(`5 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n`);
+      pushBytes(contentBytes);
+      pushStr("endstream\nendobj\n");
+
+      const xrefStart = length;
+      pushStr(`xref\n0 6\n`);
+      pushStr("0000000000 65535 f \n");
+      for (let i = 1; i <= 5; i++) {
+        pushStr(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
+      }
+      pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+      return new Blob(parts, { type: "application/pdf" });
+    }
+
     document.getElementById("fgColor").addEventListener("input", drawQR);
     document.getElementById("bgColor").addEventListener("input", drawQR);
     document.getElementById("qrSize").addEventListener("change", drawQR);
@@ -509,14 +582,7 @@
     });
 
     document.getElementById("downloadJpg").addEventListener("click", () => {
-      const temp = document.createElement("canvas");
-      temp.width = qrCanvas.width;
-      temp.height = qrCanvas.height;
-      const tctx = temp.getContext("2d");
-      tctx.fillStyle = document.getElementById("bgColor").value || "#ffffff";
-      tctx.fillRect(0, 0, temp.width, temp.height);
-      tctx.drawImage(qrCanvas, 0, 0);
-      triggerDownload(temp.toDataURL("image/jpeg", 0.92), "jpg");
+      triggerDownload(getJpgCanvasDataUrl(), "jpg");
     });
 
     document.getElementById("downloadSvg").addEventListener("click", () => {
@@ -526,6 +592,14 @@
       const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       triggerDownload(url, "svg");
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    document.getElementById("downloadPdf").addEventListener("click", () => {
+      const jpgUrl = getJpgCanvasDataUrl();
+      const blob = buildPdfBlobFromJpegDataUrl(jpgUrl, qrCanvas.width, qrCanvas.height);
+      const url = URL.createObjectURL(blob);
+      triggerDownload(url, "pdf");
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
 
