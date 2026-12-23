@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Free QR Code Generate — MQ QR Studio | MyQuickDoc</title>
-  <meta name="description" content="Create unlimited, high-resolution, customized QR codes for URL, Wi-Fi, UPI Payment, vCard, WhatsApp, Profile with photo, Artwork, Catalogue, Exhibition and more." />
+  <meta name="description" content="Create unlimited, high-resolution QR codes for 19 types including URL, Wi-Fi, UPI Payment, vCard, WhatsApp, Profile with photo, Artwork, Catalogue, Exhibition and more, with guides, FAQ, and PNG/JPG/SVG/PDF export." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://myquickdoc.vercel.app/" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='28' font-weight='700'%3EMQ%3C/text%3E%3C/svg%3E" />
@@ -39,30 +39,17 @@
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.55;
+      line-height: 1.6;
       overflow-x: hidden;
     }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 16px 14px 44px; }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 16px 14px 48px; }
 
     header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px 16px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 12px 16px;
-      margin-bottom: 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px 16px; background: var(--card); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1 1 auto;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; }
     .logo {
       width: 42px; height: 42px; border-radius: 12px; background: var(--accent); color: #fff;
       display: grid; place-items: center; font-weight: 800; font-size: 17px; flex-shrink: 0;
@@ -70,39 +57,18 @@
     .brand-title { font-weight: 800; font-size: 17px; white-space: nowrap; }
     .brand-sub { font-size: 12px; color: var(--muted); white-space: nowrap; }
 
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px 14px;
-      max-width: 100%;
-    }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; max-width: 100%; }
     nav a {
-      text-decoration: none;
-      color: var(--muted);
-      font-size: 13.5px;
-      font-weight: 600;
-      padding: 4px 0;
-      border: none;
-      background: transparent;
-      white-space: nowrap;
+      text-decoration: none; color: var(--muted); font-size: 13.5px; font-weight: 600;
+      padding: 4px 0; border: none; background: transparent; white-space: nowrap;
     }
-    nav a:hover, nav a:focus-visible { color: var(--ink); }
+    nav a:hover, nav a.active-link { color: var(--ink); }
     nav a.contact-pill { color: var(--accent); font-weight: 700; }
 
     @media (max-width: 640px) {
-      header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 8px;
-      }
-      nav {
-        width: 100%;
-        gap: 4px 12px;
-      }
-      nav a {
-        font-size: 13px;
-      }
+      header { flex-direction: column; align-items: flex-start; gap: 8px; }
+      nav { width: 100%; gap: 4px 12px; }
+      nav a { font-size: 13px; }
     }
 
     .hero {
@@ -115,7 +81,7 @@
     }
     h1 { margin: 4px 0 8px; font-size: clamp(28px, 6vw, 44px); line-height: 1.12; }
     h1 span { color: var(--accent); }
-    .hero p { max-width: 700px; margin: 0 auto; color: var(--muted); font-size: 15px; }
+    .hero p { max-width: 720px; margin: 0 auto; color: var(--muted); font-size: 15px; }
 
     .ad-zone {
       min-height: 76px; margin: 14px 0; padding: 10px 12px;
@@ -123,6 +89,15 @@
       display: flex; align-items: center; justify-content: center; text-align: center;
       color: var(--muted); font-size: 12px;
     }
+
+    .route-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+    }
+    .route-btn {
+      border: 1px solid var(--line); background: var(--card); color: var(--ink);
+      padding: 8px 13px; border-radius: 11px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .route-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
     .grid-main { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 16px; align-items: start; }
     @media (max-width: 840px) { .grid-main { grid-template-columns: 1fr; } }
@@ -181,19 +156,26 @@
     }
     .status-note { font-size: 12px; color: var(--accent); font-weight: 600; min-height: 18px; }
 
-    .content-section h2 { margin: 0 0 10px; font-size: 18px; }
-    .guide-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    @media (max-width: 760px) { .guide-grid { grid-template-columns: 1fr; } }
-    .guide-item {
-      border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: #fafcff;
-      font-size: 13px; color: var(--muted);
+    .content-section h2 { margin: 0 0 10px; font-size: 19px; }
+    .guide-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+    .guide-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
+    @media (max-width: 760px) {
+      .guide-grid, .guide-grid-2 { grid-template-columns: 1fr; }
     }
-    .guide-item strong { display: block; color: var(--ink); margin-bottom: 4px; }
+    .guide-item {
+      border: 1px solid var(--line); border-radius: 12px; padding: 13px; background: #fafcff;
+      font-size: 13.5px; color: var(--muted);
+    }
+    .guide-item strong { display: block; color: var(--ink); margin-bottom: 5px; font-size: 14px; }
+    .example-chip {
+      display: inline-block; margin-top: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; color: var(--accent); background: var(--accent-soft); padding: 4px 8px; border-radius: 8px;
+    }
 
-    details { border-top: 1px solid var(--line); padding: 10px 0; }
+    details { border-top: 1px solid var(--line); padding: 11px 0; }
     details:first-of-type { border-top: none; padding-top: 0; }
     details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
-    details p { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+    details p { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); }
 
     footer {
       margin-top: 18px; padding: 16px 18px; background: var(--card); border: 1px solid var(--line);
@@ -201,7 +183,7 @@
       align-items: center; gap: 10px; font-size: 13px; color: var(--muted);
     }
     dialog {
-      border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; max-width: 520px; width: 92%;
+      border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; max-width: 540px; width: 92%;
     }
     dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
   </style>
@@ -217,128 +199,210 @@
         </div>
       </div>
       <nav aria-label="Primary">
-        <a href="#generator">Generator</a>
-        <a href="#guides">Guides</a>
-        <a href="#faq">FAQ</a>
-        <a href="#about">About</a>
-        <a href="#contact" class="contact-pill">Contact</a>
+        <a href="#/generator" data-route="generator">Generator</a>
+        <a href="#/guides" data-route="guides">Guides</a>
+        <a href="#/faq" data-route="faq">FAQ</a>
+        <a href="#/about" data-route="about">About</a>
+        <a href="#/contact" data-route="contact" class="contact-pill">Contact</a>
       </nav>
     </header>
 
     <section class="hero">
       <div class="pill">100% Free • Unlimited Downloads • No Sign-up Required</div>
       <h1>Free QR Code <span>Generate</span></h1>
-      <p>Create unlimited, high-resolution QR codes for URL, Wi-Fi, UPI Payment, vCard, WhatsApp, Profile with photo, Artwork, Catalogue, Exhibition and more. Runs directly in your browser.</p>
+      <p>Create unlimited, high-resolution QR codes for 19 formats including URL, Wi-Fi, UPI Payment, vCard, WhatsApp, Profile with photo, Artwork, Catalogue, Exhibition and more — paired with practical print, scanner, and studio guides.</p>
     </section>
 
     <div class="ad-zone" aria-label="Advertisement">
       <span>Advertisement Space — Enable real Google AdSense code after domain &amp; approval</span>
     </div>
 
-    <div class="grid-main" id="generator">
-      <section class="card">
-        <div class="section-label">SELECT QR CODE TYPE (19 TYPES)</div>
-        <div class="types" id="typeButtons"></div>
-        <div id="dynamicFields"></div>
+    <div class="route-bar" role="tablist" aria-label="Sections">
+      <button type="button" class="route-btn active" data-route="all">All Sections</button>
+      <button type="button" class="route-btn" data-route="generator">Generator</button>
+      <button type="button" class="route-btn" data-route="guides">Guides &amp; Examples</button>
+      <button type="button" class="route-btn" data-route="faq">FAQ</button>
+      <button type="button" class="route-btn" data-route="about">About &amp; Contact</button>
+    </div>
 
-        <div class="row-2">
-          <div class="field">
-            <label for="fgColor">QR Color</label>
-            <input type="color" id="fgColor" value="#0f172a" />
-          </div>
-          <div class="field">
-            <label for="bgColor">Background</label>
-            <input type="color" id="bgColor" value="#ffffff" />
-          </div>
-        </div>
+    <div data-view="generator">
+      <div class="grid-main" id="generator">
+        <section class="card">
+          <div class="section-label">SELECT QR CODE TYPE (19 TYPES)</div>
+          <div class="types" id="typeButtons"></div>
+          <div id="dynamicFields"></div>
 
-        <div class="field" style="margin-bottom:0;">
-          <label for="qrSize">Resolution (px)</label>
-          <select id="qrSize">
-            <option value="256">256 × 256</option>
-            <option value="320" selected>320 × 320</option>
-            <option value="512">512 × 512</option>
-            <option value="800">800 × 800</option>
-          </select>
-        </div>
-      </section>
-
-      <aside class="card">
-        <div class="section-label">LIVE PREVIEW &amp; UNLIMITED EXPORT</div>
-        <div class="preview-box">
-          <div class="profile-card" id="profilePreview" style="display:none;">
-            <img id="profileImgPreview" class="profile-avatar" alt="Profile photo preview" />
-            <div style="min-width:0;">
-              <div id="profileNamePreview" style="font-weight:700;font-size:14px;">Your Name</div>
-              <div id="profileRolePreview" style="font-size:12px;color:var(--muted);">Role / Title</div>
+          <div class="row-2">
+            <div class="field">
+              <label for="fgColor">QR Color</label>
+              <input type="color" id="fgColor" value="#0f172a" />
+            </div>
+            <div class="field">
+              <label for="bgColor">Background</label>
+              <input type="color" id="bgColor" value="#ffffff" />
             </div>
           </div>
-          <canvas id="qrCanvas" width="320" height="320"></canvas>
-          <div class="actions">
-            <button type="button" class="btn-primary" id="downloadPng">PNG</button>
-            <button type="button" class="btn-secondary" id="downloadJpg">JPG</button>
-            <button type="button" class="btn-secondary" id="downloadSvg">SVG</button>
-            <button type="button" class="btn-secondary" id="downloadPdf">PDF</button>
-            <button type="button" class="btn-secondary" id="copyImage">Copy QR</button>
-            <button type="button" class="btn-secondary" id="printQr">Print</button>
-            <button type="button" class="btn-secondary" id="copyPayload">Copy Data</button>
+
+          <div class="field" style="margin-bottom:0;">
+            <label for="qrSize">Resolution (px)</label>
+            <select id="qrSize">
+              <option value="256">256 × 256</option>
+              <option value="320" selected>320 × 320</option>
+              <option value="512">512 × 512</option>
+              <option value="800">800 × 800</option>
+            </select>
           </div>
-          <div class="status-note" id="statusNote" aria-live="polite"></div>
-        </div>
-      </aside>
+        </section>
+
+        <aside class="card">
+          <div class="section-label">LIVE PREVIEW &amp; UNLIMITED EXPORT</div>
+          <div class="preview-box">
+            <div class="profile-card" id="profilePreview" style="display:none;">
+              <img id="profileImgPreview" class="profile-avatar" alt="Profile photo preview" />
+              <div style="min-width:0;">
+                <div id="profileNamePreview" style="font-weight:700;font-size:14px;">Your Name</div>
+                <div id="profileRolePreview" style="font-size:12px;color:var(--muted);">Role / Title</div>
+              </div>
+            </div>
+            <canvas id="qrCanvas" width="320" height="320"></canvas>
+            <div class="actions">
+              <button type="button" class="btn-primary" id="downloadPng">PNG</button>
+              <button type="button" class="btn-secondary" id="downloadJpg">JPG</button>
+              <button type="button" class="btn-secondary" id="downloadSvg">SVG</button>
+              <button type="button" class="btn-secondary" id="downloadPdf">PDF</button>
+              <button type="button" class="btn-secondary" id="copyImage">Copy QR</button>
+              <button type="button" class="btn-secondary" id="printQr">Print</button>
+              <button type="button" class="btn-secondary" id="copyPayload">Copy Data</button>
+            </div>
+            <div class="status-note" id="statusNote" aria-live="polite"></div>
+          </div>
+        </aside>
+      </div>
     </div>
 
     <div class="ad-zone" aria-label="Advertisement">
       <span>Sponsored / AdSense Responsive Slot (Separated from download buttons)</span>
     </div>
 
-    <section class="card content-section" id="guides">
-      <h2>QR Code Usage Guides</h2>
-      <div class="guide-grid">
-        <div class="guide-item">
-          <strong>UPI Payment QR</strong>
-          Add your UPI ID, payee name, and optional amount for instant retail or studio payments.
+    <div data-view="guides">
+      <section class="card content-section" id="guides">
+        <h2>QR Code Usage Guides &amp; Format Reference</h2>
+        <div class="guide-grid">
+          <div class="guide-item">
+            <strong>UPI Payment QR</strong>
+            Include your verified UPI ID, payee name, and optional amount for counters, studios, or pop-up stalls. Always verify the receiver handle before printing.
+          </div>
+          <div class="guide-item">
+            <strong>Profile with Photo</strong>
+            Provide a direct HTTPS portrait URL in the Profile tab so visitors see your identity card alongside a scannable portfolio or contact link.
+          </div>
+          <div class="guide-item">
+            <strong>Artwork, Catalogue &amp; Exhibition</strong>
+            Point gallery wall labels to edition sheets, artist statements, or exhibition schedules so visitors can inspect provenance without cluttering the wall.
+          </div>
+          <div class="guide-item">
+            <strong>Wi-Fi Access QR</strong>
+            Store SSID, password, and hidden-network flags for studios, cafes, and classrooms. Avoid special control characters that older scanners may reject.
+          </div>
+          <div class="guide-item">
+            <strong>vCard &amp; WhatsApp</strong>
+            Share business cards, direct chat links, or pre-filled inquiry messages on brochures, invoices, and packaging.
+          </div>
+          <div class="guide-item">
+            <strong>PDF / File &amp; Event Links</strong>
+            Host menus, price lists, or RSVP pages on durable HTTPS links so printed QR codes remain active across campaigns.
+          </div>
         </div>
-        <div class="guide-item">
-          <strong>Profile with Photo</strong>
-          Add a direct photo URL in the Profile tab to display your portrait in the card preview.
+
+        <h2 style="margin-top:18px;">Print, Contrast &amp; Scanner Compatibility</h2>
+        <div class="guide-grid-2">
+          <div class="guide-item">
+            <strong>Export Format Selection</strong>
+            Use <strong>PNG</strong> for crisp digital shares, <strong>JPG</strong> when background fill is required, <strong>SVG</strong> for vector layout wrappers, and <strong>PDF</strong> for A4 handouts and gallery wall sheets.
+          </div>
+          <div class="guide-item">
+            <strong>Quiet Zone &amp; Color Rules</strong>
+            Keep dark foreground modules on a light background. Avoid low-contrast pastels, inverted dark-on-dark palettes, or glossy lamination glare under spotlights.
+          </div>
         </div>
-        <div class="guide-item">
-          <strong>Artwork &amp; Exhibitions</strong>
-          Link gallery sheets, artist statements, or catalogue pages for visitors at openings.
+
+        <h2 style="margin-top:18px;">Real-World Examples &amp; Payload Notes</h2>
+        <div class="guide-grid-2">
+          <div class="guide-item">
+            <strong>Art Gallery &amp; Studio Wall Label</strong>
+            Pair artwork title, medium, year, and canonical URL so collectors can read notes on mobile.
+            <span class="example-chip">https://kvigneshwaran.in/works/manam</span>
+          </div>
+          <div class="guide-item">
+            <strong>Small Business Payment &amp; Receipt</strong>
+            Use UPI URI parameters with currency INR and test on at least two mobile camera apps before bulk printing.
+            <span class="example-chip">upi://pay?pa=studio@upi&amp;pn=MQ%20QR%20Studio&amp;cu=INR</span>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
-    <section class="card content-section" id="faq">
-      <h2>Frequently Asked Questions</h2>
-      <details>
-        <summary>Is there any download limit?</summary>
-        <p>No. Downloads are unlimited and free with no account required.</p>
-      </details>
-      <details>
-        <summary>Are my inputs stored on a server?</summary>
-        <p>No. QR payloads are generated locally in your browser.</p>
-      </details>
-      <details>
-        <summary>How do I make printed QR codes easy to scan?</summary>
-        <p>Keep strong contrast between foreground and background, preserve margins, and export at 512px or 800px.</p>
-      </details>
-    </section>
+    <div data-view="faq">
+      <section class="card content-section" id="faq">
+        <h2>Frequently Asked Questions</h2>
+        <details open>
+          <summary>1. Is there any download limit or account requirement?</summary>
+          <p>No. MQ QR Studio allows unlimited downloads across PNG, JPG, SVG, PDF, Copy QR, Print, and Copy Data without sign-up.</p>
+        </details>
+        <details>
+          <summary>2. Are my inputs stored on a server?</summary>
+          <p>No. Payload formatting and canvas rendering run locally in your browser.</p>
+        </details>
+        <details>
+          <summary>3. Why is a colored QR code failing to scan?</summary>
+          <p>Insufficient contrast between QR color and background is the most common cause. Switch back to a dark foreground and light background and test at 512px or 800px.</p>
+        </details>
+        <details>
+          <summary>4. Can I edit the destination link after printing?</summary>
+          <p>Static QR codes encode the text or URL directly; if you want updatable destinations later, point the QR to a redirect page you control.</p>
+        </details>
+        <details>
+          <summary>5. Which resolution should I choose for A4 PDF or posters?</summary>
+          <p>Use 512 × 512 or 800 × 800 for print sheets, and keep at least 8% quiet margin around all three finder squares.</p>
+        </details>
+        <details>
+          <summary>6. How does the Profile photo preview work?</summary>
+          <p>Enter a publicly reachable HTTPS image URL in the Profile tab to preview the portrait card; verify CORS/hotlink permissions if an external host blocks images.</p>
+        </details>
+        <details>
+          <summary>7. Should I use PDF or SVG for exhibition handouts?</summary>
+          <p>PDF is ready for direct A4 printing and sharing with printers, while SVG suits vector design workflows.</p>
+        </details>
+        <details>
+          <summary>8. Are UPI QR codes safe for public display?</summary>
+          <p>Only display receiving payment details you intend to make public, and confirm the account holder name on the payer's app before accepting funds.</p>
+        </details>
+        <details>
+          <summary>9. Why are there no live ads before domain approval?</summary>
+          <p>Placeholder zones keep layout spacing predictable during development; replace them with verified AdSense units only after approval.</p>
+        </details>
+        <details>
+          <summary>10. How can I report a bug or request a QR format?</summary>
+          <p>Email <a href="mailto:myquickdoc6@gmail.com">myquickdoc6@gmail.com</a> with the QR type, browser, and steps to reproduce.</p>
+        </details>
+      </section>
+    </div>
 
-    <section class="card content-section" id="about">
-      <h2>About MQ QR Studio</h2>
-      <p style="margin:0;font-size:14px;color:var(--muted);">MQ QR Studio (MyQuickDoc) is a browser-based QR utility built for creators, studios, small businesses, and educators who need fast, reliable QR generation without paywalls.</p>
-    </section>
+    <div data-view="about">
+      <section class="card content-section" id="about">
+        <h2>About MQ QR Studio</h2>
+        <p style="margin:0;font-size:14px;color:var(--muted);">MQ QR Studio (MyQuickDoc) is a lightweight browser utility designed for creators, independent studios, educators, and small businesses who need fast QR generation plus practical guidance on contrast, print sizing, and responsible linking.</p>
+      </section>
 
-    <section class="card content-section" id="contact">
-      <h2>Contact &amp; Policies</h2>
-      <p style="margin:0 0 10px;font-size:14px;">Support &amp; inquiries: <a href="mailto:myquickdoc6@gmail.com">myquickdoc6@gmail.com</a></p>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;">
-        <button type="button" class="btn-secondary" id="openPrivacy">Privacy Policy</button>
-        <button type="button" class="btn-secondary" id="openTerms">Terms of Use</button>
-      </div>
-    </section>
+      <section class="card content-section" id="contact">
+        <h2>Contact &amp; Policies</h2>
+        <p style="margin:0 0 10px;font-size:14px;">Support &amp; inquiries: <a href="mailto:myquickdoc6@gmail.com">myquickdoc6@gmail.com</a></p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="btn-secondary" id="openPrivacy">Privacy Policy</button>
+          <button type="button" class="btn-secondary" id="openTerms">Terms of Use</button>
+        </div>
+      </section>
+    </div>
 
     <footer>
       <div>© 2026 MQ QR Studio (MyQuickDoc). Unlimited Free QR Generator.</div>
@@ -365,6 +429,51 @@
     const qrCanvas = document.getElementById("qrCanvas");
     const ctx = qrCanvas.getContext("2d");
     const statusNote = document.getElementById("statusNote");
+
+    function setRoute(route) {
+      const valid = ["all", "generator", "guides", "faq", "about", "contact"];
+      const target = valid.includes(route) ? route : "all";
+      const views = document.querySelectorAll("[data-view]");
+      views.forEach(v => {
+        const name = v.getAttribute("data-view");
+        if (target === "all") v.style.display = "";
+        else if (target === "contact") v.style.display = name === "about" ? "" : "none";
+        else v.style.display = name === target ? "" : "none";
+      });
+
+      document.querySelectorAll(".route-btn").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-route") === target);
+      });
+      document.querySelectorAll("nav a[data-route]").forEach(a => {
+        a.classList.toggle("active-link", a.getAttribute("data-route") === target);
+      });
+
+      if (target === "contact") {
+        document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    document.querySelectorAll(".route-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        const r = b.getAttribute("data-route");
+        location.hash = r === "all" ? "" : `#/${r}`;
+        setRoute(r);
+      });
+    });
+
+    document.querySelectorAll("nav a[data-route]").forEach(a => {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        const r = a.getAttribute("data-route");
+        location.hash = `#/${r}`;
+        setRoute(r);
+      });
+    });
+
+    window.addEventListener("hashchange", () => {
+      const clean = location.hash.replace(/^#\/?/, "");
+      setRoute(clean || "all");
+    });
 
     function setStatus(msg) {
       statusNote.textContent = msg;
@@ -529,27 +638,16 @@
       const offsets = [0];
       let length = 0;
 
-      const pushStr = (s) => {
-        const b = enc.encode(s);
-        parts.push(b);
-        length += b.length;
-      };
-      const pushBytes = (b) => {
-        parts.push(b);
-        length += b.length;
-      };
+      const pushStr = (s) => { const b = enc.encode(s); parts.push(b); length += b.length; };
+      const pushBytes = (b) => { parts.push(b); length += b.length; };
 
       pushStr("%PDF-1.4\n");
-
       offsets.push(length);
       pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
-
       offsets.push(length);
       pushStr("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
-
       offsets.push(length);
       pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
-
       offsets.push(length);
       pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${widthPx} /Height ${heightPx} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
       pushBytes(imgBytes);
@@ -563,11 +661,8 @@
       pushStr("endstream\nendobj\n");
 
       const xrefStart = length;
-      pushStr(`xref\n0 6\n`);
-      pushStr("0000000000 65535 f \n");
-      for (let i = 1; i <= 5; i++) {
-        pushStr(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
-      }
+      pushStr("xref\n0 6\n0000000000 65535 f \n");
+      for (let i = 1; i <= 5; i++) pushStr(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
       pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
 
       return new Blob(parts, { type: "application/pdf" });
@@ -577,14 +672,8 @@
     document.getElementById("bgColor").addEventListener("input", drawQR);
     document.getElementById("qrSize").addEventListener("change", drawQR);
 
-    document.getElementById("downloadPng").addEventListener("click", () => {
-      triggerDownload(qrCanvas.toDataURL("image/png"), "png");
-    });
-
-    document.getElementById("downloadJpg").addEventListener("click", () => {
-      triggerDownload(getJpgCanvasDataUrl(), "jpg");
-    });
-
+    document.getElementById("downloadPng").addEventListener("click", () => triggerDownload(qrCanvas.toDataURL("image/png"), "png"));
+    document.getElementById("downloadJpg").addEventListener("click", () => triggerDownload(getJpgCanvasDataUrl(), "jpg"));
     document.getElementById("downloadSvg").addEventListener("click", () => {
       const size = qrCanvas.width;
       const pngUrl = qrCanvas.toDataURL("image/png");
@@ -594,10 +683,8 @@
       triggerDownload(url, "svg");
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
-
     document.getElementById("downloadPdf").addEventListener("click", () => {
-      const jpgUrl = getJpgCanvasDataUrl();
-      const blob = buildPdfBlobFromJpegDataUrl(jpgUrl, qrCanvas.width, qrCanvas.height);
+      const blob = buildPdfBlobFromJpegDataUrl(getJpgCanvasDataUrl(), qrCanvas.width, qrCanvas.height);
       const url = URL.createObjectURL(blob);
       triggerDownload(url, "pdf");
       setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -650,6 +737,7 @@
     renderTypes();
     renderFields();
     drawQR();
+    setRoute(location.hash.replace(/^#\/?/, "") || "all");
   </script>
 </body>
 </html>
