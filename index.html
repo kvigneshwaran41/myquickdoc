@@ -3,35 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QR Code Generator</title>
+  <title>QR Code Generator &amp; Guide — Instant QR Tools</title>
+  <meta name="description" content="Generate URL, Profile, vCard, WhatsApp, UPI, Location, PDF, and Event QR codes instantly. Includes usage guides, FAQ, privacy policy, terms, and contact." />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <style>
     :root {
       --primary: #1e40af;
+      --primary-hover: #1d4ed8;
       --bg: #f4f6f9;
       --card: #ffffff;
       --border: #e5e7eb;
       --text: #1f2937;
       --muted: #6b7280;
     }
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); }
-    .container {
-      max-width: 920px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 20px;
-      align-items: start;
-    }
-    @media (max-width: 780px) { .container { grid-template-columns: 1fr; } }
-    .card {
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    .topbar, .card, .footer {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+      padding: 20px 24px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.04);
     }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .topbar h1 { margin: 0; font-size: 1.35rem; color: var(--primary); }
+    .topbar p { margin: 2px 0 0; font-size: 0.88rem; color: var(--muted); }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.9rem; font-weight: 600; }
+    .nav-links a { color: var(--primary); text-decoration: none; }
+    .nav-links a:hover { text-decoration: underline; }
+
+    .grid-tool { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; align-items: start; }
+    @media (max-width: 820px) { .grid-tool { grid-template-columns: 1fr; } }
+
     .section-title {
       font-size: 0.78rem;
       font-weight: 700;
@@ -63,18 +67,21 @@
       flex-wrap: wrap;
     }
     .more-panel.open { display: flex; }
+
     .field { margin-top: 16px; }
     label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; }
-    input, textarea {
+    textarea {
       width: 100%;
       padding: 11px 12px;
       border: 1px solid var(--border);
       border-radius: 10px;
       font-size: 0.94rem;
+      min-height: 96px;
+      resize: vertical;
       outline: none;
     }
-    input:focus, textarea:focus { border-color: var(--primary); }
-    textarea { min-height: 92px; resize: vertical; }
+    textarea:focus { border-color: var(--primary); }
+
     .preview { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
     #qrcode {
       padding: 12px;
@@ -97,6 +104,7 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .btn-primary:hover { background: var(--primary-hover); }
     .payload-box {
       width: 100%;
       font-size: 0.78rem;
@@ -108,47 +116,163 @@
       word-break: break-all;
       text-align: left;
     }
+
+    h2 { margin: 0 0 10px; font-size: 1.2rem; color: var(--primary); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 720px) { .two-col { grid-template-columns: 1fr; } }
+    details {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #fafbff;
+      margin-bottom: 10px;
+    }
+    summary { font-weight: 700; cursor: pointer; color: var(--text); }
+    details p { margin: 8px 0 0; color: var(--muted); font-size: 0.92rem; }
+
+    .footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.88rem; color: var(--muted); }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
+    .footer-links a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .footer-links a:hover { text-decoration: underline; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 560px;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    .modal-body { font-size: 0.92rem; color: #374151; max-height: 60vh; overflow: auto; }
+    .btn-sm { padding: 8px 14px; border: none; border-radius: 8px; background: var(--primary); color: #fff; font-weight: 600; cursor: pointer; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="card">
-      <div class="section-title">Select QR Code Type</div>
-      <div class="qr-grid" id="primaryQrGrid">
-        <button type="button" class="qr-btn active" data-type="URL">URL</button>
-        <button type="button" class="qr-btn" data-type="Profile">Profile</button>
-        <button type="button" class="qr-btn" data-type="vCard">vCard</button>
-        <button type="button" class="qr-btn" data-type="WhatsApp">WhatsApp</button>
-        <button type="button" class="qr-btn" data-type="UPI">UPI Payment</button>
-        <button type="button" class="qr-btn" data-type="Location">Location</button>
-        <button type="button" class="qr-btn" data-type="PDF">PDF / File</button>
-        <button type="button" class="qr-btn" data-type="Event">Event</button>
-        <button type="button" class="qr-btn more-btn" id="moreQrBtn" aria-expanded="false">More ▾</button>
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <h1>QR Code Generator</h1>
+        <p>Fast QR codes for URLs, profiles, contacts, UPI payments, locations, files, and events.</p>
+      </div>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#guide">Guide</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contact">Contact</a>
+        <a href="#privacy" data-legal="privacy">Privacy</a>
+        <a href="#terms" data-legal="terms">Terms</a>
+      </nav>
+    </header>
+
+    <section class="grid-tool" aria-label="QR Generator">
+      <div class="card">
+        <div class="section-title">Select QR Code Type</div>
+        <div class="qr-grid" id="primaryQrGrid">
+          <button type="button" class="qr-btn active" data-type="URL">URL</button>
+          <button type="button" class="qr-btn" data-type="Profile">Profile</button>
+          <button type="button" class="qr-btn" data-type="vCard">vCard</button>
+          <button type="button" class="qr-btn" data-type="WhatsApp">WhatsApp</button>
+          <button type="button" class="qr-btn" data-type="UPI">UPI Payment</button>
+          <button type="button" class="qr-btn" data-type="Location">Location</button>
+          <button type="button" class="qr-btn" data-type="PDF">PDF / File</button>
+          <button type="button" class="qr-btn" data-type="Event">Event</button>
+          <button type="button" class="qr-btn more-btn" id="moreQrBtn" aria-expanded="false">More ▾</button>
+        </div>
+
+        <div class="more-panel" id="moreQrPanel">
+          <button type="button" class="qr-btn" data-type="Text">Text</button>
+          <button type="button" class="qr-btn" data-type="Wi-Fi">Wi-Fi</button>
+          <button type="button" class="qr-btn" data-type="Email">Email</button>
+          <button type="button" class="qr-btn" data-type="SMS">SMS</button>
+          <button type="button" class="qr-btn" data-type="Phone">Phone</button>
+          <button type="button" class="qr-btn" data-type="Social">Social Media</button>
+          <button type="button" class="qr-btn" data-type="App">App Link</button>
+          <button type="button" class="qr-btn" data-type="Catalogue">Catalogue</button>
+          <button type="button" class="qr-btn" data-type="Invoice">Invoice</button>
+        </div>
+
+        <div class="field">
+          <label id="qrLabel" for="qrInput">URL Content / Link</label>
+          <textarea id="qrInput" placeholder="https://example.com"></textarea>
+        </div>
       </div>
 
-      <div class="more-panel" id="moreQrPanel">
-        <button type="button" class="qr-btn" data-type="Text">Text</button>
-        <button type="button" class="qr-btn" data-type="Wi-Fi">Wi-Fi</button>
-        <button type="button" class="qr-btn" data-type="Email">Email</button>
-        <button type="button" class="qr-btn" data-type="SMS">SMS</button>
-        <button type="button" class="qr-btn" data-type="Phone">Phone</button>
-        <button type="button" class="qr-btn" data-type="Social">Social Media</button>
-        <button type="button" class="qr-btn" data-type="App">App Link</button>
-        <button type="button" class="qr-btn" data-type="Catalogue">Catalogue</button>
-        <button type="button" class="qr-btn" data-type="Invoice">Invoice</button>
+      <div class="card preview">
+        <div class="section-title" style="margin:0;">QR Preview</div>
+        <div id="qrcode"></div>
+        <div class="payload-box" id="qrPayload">https://example.com</div>
+        <button type="button" class="btn-primary" id="downloadQrBtn">Download QR (PNG)</button>
       </div>
+    </section>
 
-      <div class="field">
-        <label id="qrLabel" for="qrInput">URL Content / Link</label>
-        <textarea id="qrInput" placeholder="https://example.com"></textarea>
+    <section class="card" id="guide">
+      <h2>How to Use QR Codes Effectively</h2>
+      <div class="two-col">
+        <div>
+          <p><strong>Digital Profiles &amp; Portfolios:</strong> Use the <em>Profile</em> type to link directly to your public directory page so visitors can scan, view your work, and save your contact details.</p>
+          <p><strong>Payments &amp; Support:</strong> Use <em>UPI Payment</em> for instant checkout at studios or stalls, and <em>WhatsApp</em> for direct inquiries without typing a number.</p>
+        </div>
+        <div>
+          <p><strong>Print Quality Tips:</strong> Keep sufficient white margin around the QR code, test with two camera apps before printing, and avoid placing logos over data modules.</p>
+          <p><strong>Events &amp; Files:</strong> Share <em>PDF / File</em> links for catalogues or resumes and <em>Location</em> links for exhibitions and venues.</p>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <div class="card preview">
-      <div class="section-title" style="margin:0;">QR Preview</div>
-      <div id="qrcode"></div>
-      <div class="payload-box" id="qrPayload">https://example.com</div>
-      <button type="button" class="btn-primary" id="downloadQrBtn">Download QR (PNG)</button>
+    <section class="card" id="faq">
+      <h2>Frequently Asked Questions (Q&amp;A)</h2>
+      <details open>
+        <summary>Are generated QR codes free to download?</summary>
+        <p>Yes. You can generate and download PNG QR codes directly in your browser without creating an account.</p>
+      </details>
+      <details>
+        <summary>Why are only 8 QR types shown at the top?</summary>
+        <p>The 8 most common formats stay visible for speed, while specialized formats like Wi-Fi, SMS, Catalogue, and Invoice sit under <strong>More ▾</strong>.</p>
+      </details>
+      <details>
+        <summary>Does the generator store my typed QR content on a server?</summary>
+        <p>No. QR payloads are encoded client-side in your browser for preview and PNG download.</p>
+      </details>
+      <details>
+        <summary>How can I request removal or report an issue?</summary>
+        <p>Use the Contact section below or email <strong>myquickdoc6@gmail.com</strong> with the relevant URL and details.</p>
+      </details>
+    </section>
+
+    <section class="card" id="contact">
+      <h2>Contact &amp; Support</h2>
+      <p>For support, corrections, partnership inquiries, or takedown requests, reach out directly:</p>
+      <p><strong>Email:</strong> <a href="mailto:myquickdoc6@gmail.com?subject=QR%20Portal%20Inquiry">myquickdoc6@gmail.com</a></p>
+    </section>
+
+    <footer class="footer">
+      <div>QR Code Generator — Client-side QR utility &amp; directory companion.</div>
+      <div class="footer-links">
+        <a href="#privacy" data-legal="privacy">Privacy Policy</a>
+        <a href="#terms" data-legal="terms">Terms &amp; Conditions</a>
+        <a href="#faq">FAQ</a>
+        <a href="mailto:myquickdoc6@gmail.com?subject=Profile%20Removal%20Request">Contact / Removal</a>
+      </div>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
+    <div class="modal">
+      <h2 id="legalTitle">Legal Notice</h2>
+      <div class="modal-body" id="legalBody"></div>
+      <div style="margin-top:16px;text-align:right;">
+        <button type="button" class="btn-sm" id="closeLegalBtn">Close</button>
+      </div>
     </div>
   </div>
 
@@ -256,6 +380,31 @@
         a.download = currentType.toLowerCase() + '-qr.png';
         a.click();
       });
+
+      const legalModal = document.getElementById('legalModal');
+      const legalTitle = document.getElementById('legalTitle');
+      const legalBody = document.getElementById('legalBody');
+
+      function openLegal(type) {
+        if (type === 'privacy') {
+          legalTitle.textContent = 'Privacy Policy';
+          legalBody.innerHTML =
+            '<p>QR payload generation runs locally in your browser. We do not require registration to generate or download QR PNG images.</p>' +
+            '<p>Third-party advertising partners (such as Google AdSense, once enabled) may use cookies or similar technologies according to their policies. For removal requests, contact myquickdoc6@gmail.com.</p>';
+        } else {
+          legalTitle.textContent = 'Terms & Conditions';
+          legalBody.innerHTML =
+            '<p>You are solely responsible for the accuracy, legality, and rights of any URLs, payment IDs, files, or contact details encoded in generated QR codes.</p>' +
+            '<p>The service is provided as-is without guarantees of uninterrupted availability.</p>';
+        }
+        legalModal.classList.add('open');
+      }
+
+      document.querySelectorAll('[data-legal]').forEach(el => {
+        el.addEventListener('click', e => { e.preventDefault(); openLegal(el.dataset.legal); });
+      });
+      document.getElementById('closeLegalBtn').addEventListener('click', () => legalModal.classList.remove('open'));
+      legalModal.addEventListener('click', e => { if (e.target === legalModal) legalModal.classList.remove('open'); });
 
       window.addEventListener('load', renderQr);
     })();
