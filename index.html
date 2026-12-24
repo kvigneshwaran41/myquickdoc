@@ -4,8 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QuickDoc Studio — QR &amp; Profile Hub</title>
-  <meta name="description" content="Editorial QR code studio and directory hub with 8 core types, More drawer, FAQ, privacy policy, terms, and contact." />
+  <meta name="description" content="Editorial QR code studio with 8 core types, More drawer, reliable scannable PNG/JPG/PDF export, FAQ, privacy policy, terms, and contact." />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <style>
     :root {
       --bg: #0b0f17;
@@ -144,12 +145,18 @@
     }
     #qrcode {
       background: #ffffff;
-      padding: 16px;
+      padding: 20px;
       border-radius: 18px;
-      min-width: 212px;
-      min-height: 212px;
+      min-width: 260px;
+      min-height: 260px;
       display: grid;
       place-items: center;
+    }
+    #qrcode canvas, #qrcode img {
+      max-width: 220px;
+      max-height: 220px;
+      height: auto;
+      display: block;
     }
     .payload {
       width: 100%;
@@ -162,17 +169,35 @@
       word-break: break-all;
       text-align: left;
     }
+    .export-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
     .btn-amber {
       width: 100%;
-      padding: 13px 16px;
+      padding: 11px 10px;
       border: none;
       border-radius: 12px;
       background: var(--accent);
       color: var(--accent-ink);
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.88rem;
       cursor: pointer;
     }
+    .btn-sub {
+      width: 100%;
+      padding: 11px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .btn-sub:hover { border-color: var(--accent); color: var(--accent); }
 
     .sections {
       display: grid;
@@ -253,7 +278,7 @@
       <div class="panel">
         <div class="eyebrow">QR &amp; Identity Studio</div>
         <h1>Build clean QR codes without clutter.</h1>
-        <p class="lead">Eight essential formats up front, extra formats tucked inside <strong>More</strong>, and instant PNG export.</p>
+        <p class="lead">Eight essential formats up front, extra formats tucked inside <strong>More</strong>, and reliable PNG, JPG, and PDF export.</p>
 
         <div class="type-row" id="coreChips">
           <button type="button" class="chip active" data-type="URL">URL</button>
@@ -288,8 +313,12 @@
       <aside class="panel stage">
         <div class="eyebrow" style="margin:0;">Live Output</div>
         <div id="qrcode"></div>
-        <div class="payload" id="payloadText">https://example.com</div>
-        <button type="button" class="btn-amber" id="downloadBtn">Download PNG</button>
+        <div class="payload" id="payloadText">https://myquickdoc.vercel.app</div>
+        <div class="export-grid">
+          <button type="button" class="btn-amber" id="downloadPngBtn">PNG</button>
+          <button type="button" class="btn-sub" id="downloadJpgBtn">JPG</button>
+          <button type="button" class="btn-sub" id="downloadPdfBtn">PDF</button>
+        </div>
       </aside>
     </section>
 
@@ -297,15 +326,15 @@
       <article class="panel" id="guide">
         <div class="eyebrow">Usage Guide</div>
         <h2>How to Publish Clean QR Codes</h2>
-        <p style="color:var(--muted);font-size:0.9rem;">Use <strong>Profile</strong> for directory pages, <strong>UPI Payment</strong> for studio checkouts, and <strong>PDF / File</strong> for portfolios or catalogues. Always test scans on two devices before printing.</p>
+        <p style="color:var(--muted);font-size:0.9rem;">Use <strong>Profile</strong> for directory pages, <strong>UPI Payment</strong> for studio checkouts, and <strong>PDF / File</strong> for portfolios or catalogues. Keep white quiet-zone padding intact when scanning or printing.</p>
       </article>
 
       <article class="panel" id="faq">
         <div class="eyebrow">Q&amp;A</div>
         <h2>Frequently Asked Questions</h2>
         <details open>
-          <summary>Is PNG export free?</summary>
-          <p>Yes. Codes are encoded locally in your browser with no sign-up required.</p>
+          <summary>Which download formats are supported?</summary>
+          <p>You can export QR codes as <strong>PNG</strong>, <strong>JPG</strong> (with white border), and print-ready <strong>PDF</strong>.</p>
         </details>
         <details>
           <summary>Where are extra QR types?</summary>
@@ -352,7 +381,7 @@
       let currentType = 'URL';
 
       const meta = {
-        URL: { label: 'URL Content / Link', ph: 'https://example.com' },
+        URL: { label: 'URL Content / Link', ph: 'https://myquickdoc.vercel.app' },
         Profile: { label: 'Profile Slug or URL', ph: 'your-slug or https://myquickdoc.vercel.app/?u=your-slug' },
         vCard: { label: 'Name | Phone | Email', ph: 'Full Name | +919876543210 | name@example.com' },
         WhatsApp: { label: 'WhatsApp Number or URL', ph: '919876543210' },
@@ -373,7 +402,7 @@
 
       function buildPayload(type, raw) {
         const val = (raw || '').trim();
-        if (!val) return 'https://example.com';
+        if (!val) return 'https://myquickdoc.vercel.app';
         if (type === 'Profile') return /^https?:\/\//i.test(val) ? val : 'https://myquickdoc.vercel.app/?u=' + encodeURIComponent(val);
         if (type === 'WhatsApp') return /^https?:\/\//i.test(val) ? val : 'https://wa.me/' + val.replace(/[^0-9]/g, '');
         if (type === 'UPI') {
@@ -405,8 +434,41 @@
         const payload = buildPayload(currentType, qrInput.value);
         payloadText.textContent = payload;
         qrBox.innerHTML = '';
-        if (typeof QRCode === 'undefined') return;
-        new QRCode(qrBox, { text: payload, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M });
+        if (typeof QRCode === 'undefined') {
+          payloadText.textContent = 'QR library failed to load. Check internet/CDN.';
+          return;
+        }
+        new QRCode(qrBox, {
+          text: payload,
+          width: 320,
+          height: 320,
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+
+      function getQrCanvasWithPadding(padding = 36) {
+        const srcCanvas = qrBox.querySelector('canvas');
+        const srcImg = qrBox.querySelector('img');
+        const baseSize = srcCanvas && srcCanvas.width > 0 ? srcCanvas.width : 320;
+        const out = document.createElement('canvas');
+        out.width = baseSize + padding * 2;
+        out.height = baseSize + padding * 2;
+        const ctx = out.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, out.width, out.height);
+        if (srcCanvas && srcCanvas.width > 0) {
+          ctx.drawImage(srcCanvas, padding, padding, baseSize, baseSize);
+        } else if (srcImg && srcImg.complete && srcImg.naturalWidth > 0) {
+          ctx.drawImage(srcImg, padding, padding, baseSize, baseSize);
+        }
+        return out;
+      }
+
+      function triggerDownload(href, filename) {
+        const a = document.createElement('a');
+        a.href = href;
+        a.download = filename;
+        a.click();
       }
 
       moreBtn.addEventListener('click', () => {
@@ -429,15 +491,30 @@
 
       qrInput.addEventListener('input', drawQr);
 
-      document.getElementById('downloadBtn').addEventListener('click', () => {
-        const canvas = qrBox.querySelector('canvas');
-        const img = qrBox.querySelector('img');
-        const src = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
-        if (!src) return;
-        const a = document.createElement('a');
-        a.href = src;
-        a.download = currentType.toLowerCase() + '-qr.png';
-        a.click();
+      document.getElementById('downloadPngBtn').addEventListener('click', () => {
+        const canvas = getQrCanvasWithPadding(36);
+        triggerDownload(canvas.toDataURL('image/png'), currentType.toLowerCase() + '-qr.png');
+      });
+
+      document.getElementById('downloadJpgBtn').addEventListener('click', () => {
+        const canvas = getQrCanvasWithPadding(36);
+        triggerDownload(canvas.toDataURL('image/jpeg', 0.95), currentType.toLowerCase() + '-qr.jpg');
+      });
+
+      document.getElementById('downloadPdfBtn').addEventListener('click', () => {
+        const canvas = getQrCanvasWithPadding(36);
+        const imgData = canvas.toDataURL('image/png');
+        if (window.jspdf && window.jspdf.jsPDF) {
+          const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
+          doc.setFontSize(16);
+          doc.text('QuickDoc Studio — ' + currentType + ' QR Code', 48, 64);
+          doc.addImage(imgData, 'PNG', 48, 90, 240, 240);
+          doc.setFontSize(10);
+          doc.text(payloadText.textContent || '', 48, 356, { maxWidth: 500 });
+          doc.save(currentType.toLowerCase() + '-qr.pdf');
+        } else {
+          triggerDownload(imgData, currentType.toLowerCase() + '-qr.png');
+        }
       });
 
       const docModal = document.getElementById('docModal');
