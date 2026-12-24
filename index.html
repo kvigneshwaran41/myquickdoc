@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Clean QR Code Generator</title>
+  <title>QR Code Generator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <style>
     :root {
       --primary: #1e40af;
@@ -15,9 +16,16 @@
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); }
-    .card {
-      max-width: 560px;
+    .container {
+      max-width: 920px;
       margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 780px) { .container { grid-template-columns: 1fr; } }
+    .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -32,144 +40,225 @@
       text-transform: uppercase;
       margin-bottom: 12px;
     }
-    .qr-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 9px;
-      margin-bottom: 12px;
-    }
+    .qr-grid { display: flex; flex-wrap: wrap; gap: 8px; }
     .qr-btn {
-      padding: 9px 15px;
+      padding: 9px 14px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: #fff;
       color: var(--text);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.15s;
     }
     .qr-btn:hover { border-color: var(--primary); color: var(--primary); }
-    .qr-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .more-btn {
-      background: #eef2ff;
-      color: var(--primary);
-      border-color: #c7d2fe;
-    }
+    .qr-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .more-btn { background: #eef2ff; color: var(--primary); border-color: #c7d2fe; }
     .more-panel {
       display: none;
       margin-top: 10px;
       padding-top: 12px;
       border-top: 1px dashed var(--border);
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .more-panel.open { display: flex; flex-wrap: wrap; gap: 8px; }
-    .input-box {
-      margin-top: 18px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-    }
-    label {
-      display: block;
-      font-size: 0.88rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    input {
+    .more-panel.open { display: flex; }
+    .field { margin-top: 16px; }
+    label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; }
+    input, textarea {
       width: 100%;
       padding: 11px 12px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       outline: none;
     }
-    input:focus { border-color: var(--primary); }
+    input:focus, textarea:focus { border-color: var(--primary); }
+    textarea { min-height: 92px; resize: vertical; }
+    .preview { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    #qrcode {
+      padding: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-height: 204px;
+      min-width: 204px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .payload-box {
+      width: 100%;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      word-break: break-all;
+      text-align: left;
+    }
   </style>
 </head>
 <body>
+  <div class="container">
+    <div class="card">
+      <div class="section-title">Select QR Code Type</div>
+      <div class="qr-grid" id="primaryQrGrid">
+        <button type="button" class="qr-btn active" data-type="URL">URL</button>
+        <button type="button" class="qr-btn" data-type="Profile">Profile</button>
+        <button type="button" class="qr-btn" data-type="vCard">vCard</button>
+        <button type="button" class="qr-btn" data-type="WhatsApp">WhatsApp</button>
+        <button type="button" class="qr-btn" data-type="UPI">UPI Payment</button>
+        <button type="button" class="qr-btn" data-type="Location">Location</button>
+        <button type="button" class="qr-btn" data-type="PDF">PDF / File</button>
+        <button type="button" class="qr-btn" data-type="Event">Event</button>
+        <button type="button" class="qr-btn more-btn" id="moreQrBtn" aria-expanded="false">More ▾</button>
+      </div>
 
-<div class="card">
-  <div class="section-title">Select QR Code Type</div>
+      <div class="more-panel" id="moreQrPanel">
+        <button type="button" class="qr-btn" data-type="Text">Text</button>
+        <button type="button" class="qr-btn" data-type="Wi-Fi">Wi-Fi</button>
+        <button type="button" class="qr-btn" data-type="Email">Email</button>
+        <button type="button" class="qr-btn" data-type="SMS">SMS</button>
+        <button type="button" class="qr-btn" data-type="Phone">Phone</button>
+        <button type="button" class="qr-btn" data-type="Social">Social Media</button>
+        <button type="button" class="qr-btn" data-type="App">App Link</button>
+        <button type="button" class="qr-btn" data-type="Catalogue">Catalogue</button>
+        <button type="button" class="qr-btn" data-type="Invoice">Invoice</button>
+      </div>
 
-  <div class="qr-grid" id="primaryTypes">
-    <button type="button" class="qr-btn active" data-type="URL">URL</button>
-    <button type="button" class="qr-btn" data-type="Profile">Profile</button>
-    <button type="button" class="qr-btn" data-type="vCard">vCard</button>
-    <button type="button" class="qr-btn" data-type="WhatsApp">WhatsApp</button>
-    <button type="button" class="qr-btn" data-type="UPI Payment">UPI Payment</button>
-    <button type="button" class="qr-btn" data-type="Location">Location</button>
-    <button type="button" class="qr-btn" data-type="PDF / File">PDF / File</button>
-    <button type="button" class="qr-btn" data-type="Event">Event</button>
-    <button type="button" class="qr-btn more-btn" id="moreToggleBtn">More ▾</button>
+      <div class="field">
+        <label id="qrLabel" for="qrInput">URL Content / Link</label>
+        <textarea id="qrInput" placeholder="https://example.com"></textarea>
+      </div>
+    </div>
+
+    <div class="card preview">
+      <div class="section-title" style="margin:0;">QR Preview</div>
+      <div id="qrcode"></div>
+      <div class="payload-box" id="qrPayload">https://example.com</div>
+      <button type="button" class="btn-primary" id="downloadQrBtn">Download QR (PNG)</button>
+    </div>
   </div>
 
-  <div class="more-panel" id="morePanel">
-    <button type="button" class="qr-btn" data-type="Text">Text</button>
-    <button type="button" class="qr-btn" data-type="Wi-Fi">Wi-Fi</button>
-    <button type="button" class="qr-btn" data-type="Email">Email</button>
-    <button type="button" class="qr-btn" data-type="SMS">SMS</button>
-    <button type="button" class="qr-btn" data-type="Phone">Phone</button>
-    <button type="button" class="qr-btn" data-type="Social Media">Social Media</button>
-    <button type="button" class="qr-btn" data-type="App Link">App Link</button>
-    <button type="button" class="qr-btn" data-type="Artwork">Artwork</button>
-    <button type="button" class="qr-btn" data-type="Catalogue">Catalogue</button>
-    <button type="button" class="qr-btn" data-type="Price list">Price list</button>
-    <button type="button" class="qr-btn" data-type="Exhibition">Exhibition</button>
-    <button type="button" class="qr-btn" data-type="Meeting">Meeting</button>
-    <button type="button" class="qr-btn" data-type="Booking">Booking</button>
-    <button type="button" class="qr-btn" data-type="Bio-data">Bio-data</button>
-    <button type="button" class="qr-btn" data-type="Documents">Documents</button>
-    <button type="button" class="qr-btn" data-type="Invoice">Invoice</button>
-  </div>
+  <script>
+    (function () {
+      const moreBtn = document.getElementById('moreQrBtn');
+      const morePanel = document.getElementById('moreQrPanel');
+      const labelEl = document.getElementById('qrLabel');
+      const inputEl = document.getElementById('qrInput');
+      const payloadEl = document.getElementById('qrPayload');
+      const qrBox = document.getElementById('qrcode');
 
-  <div class="input-box">
-    <label id="contentLabel">URL Content / Link</label>
-    <input type="text" id="qrContent" placeholder="https://example.com" />
-  </div>
-</div>
+      let currentType = 'URL';
 
-<script>
-  const moreBtn = document.getElementById('moreToggleBtn');
-  const morePanel = document.getElementById('morePanel');
-  const labelEl = document.getElementById('contentLabel');
-  const inputEl = document.getElementById('qrContent');
+      const config = {
+        URL: { label: 'URL Content / Link', placeholder: 'https://example.com' },
+        Profile: { label: 'Profile Slug or URL', placeholder: 'arun-kumar or https://myquickdoc.vercel.app/?u=arun-kumar' },
+        vCard: { label: 'Name | Phone | Email', placeholder: 'Arun Kumar | +919876543210 | arun@example.com' },
+        WhatsApp: { label: 'WhatsApp Number or Message', placeholder: '919876543210' },
+        UPI: { label: 'UPI ID (and optional Name)', placeholder: 'merchant@upi | Store Name' },
+        Location: { label: 'Google Maps Link or Coordinates', placeholder: 'https://maps.google.com/?q=Chennai' },
+        PDF: { label: 'PDF / File URL', placeholder: 'https://example.com/portfolio.pdf' },
+        Event: { label: 'Event Details', placeholder: 'Exhibition | Oct 15 | Lalit Kala Akademi' },
+        Text: { label: 'Plain Text', placeholder: 'Enter text...' },
+        'Wi-Fi': { label: 'SSID | Password | WPA/WEP', placeholder: 'MyWiFi | password123 | WPA' },
+        Email: { label: 'Email Address', placeholder: 'name@example.com' },
+        SMS: { label: 'Phone | Message', placeholder: '+919876543210 | Hello' },
+        Phone: { label: 'Phone Number', placeholder: '+919876543210' },
+        Social: { label: 'Social Profile URL', placeholder: 'https://instagram.com/username' },
+        App: { label: 'App Store / Play Store URL', placeholder: 'https://play.google.com/store/apps/...' },
+        Catalogue: { label: 'Catalogue URL', placeholder: 'https://example.com/catalogue.pdf' },
+        Invoice: { label: 'Invoice URL or Reference', placeholder: 'https://example.com/invoice/101' }
+      };
 
-  const placeholders = {
-    'URL': 'https://example.com',
-    'Profile': 'https://myquickdoc.vercel.app/?u=your-name',
-    'vCard': 'Name, Phone, Email, Company',
-    'WhatsApp': 'https://wa.me/919876543210',
-    'UPI Payment': 'upi://pay?pa=name@bank&pn=Name',
-    'Location': 'https://maps.google.com/?q=...',
-    'PDF / File': 'https://example.com/file.pdf',
-    'Event': 'Event Title, Date, Time, Venue',
-    'Text': 'Enter plain text message...',
-    'Wi-Fi': 'WIFI:T:WPA;S:NetworkName;P:Password;;',
-    'Email': 'mailto:name@example.com',
-    'SMS': 'smsto:+919876543210:Hello',
-    'Phone': 'tel:+919876543210',
-    'Social Media': 'https://instagram.com/username',
-    'App Link': 'https://play.google.com/store/apps/...'
-  };
+      function buildPayload(type, raw) {
+        const val = (raw || '').trim();
+        if (!val) return 'https://example.com';
+        if (type === 'Profile') {
+          return /^https?:\/\//i.test(val) ? val : 'https://myquickdoc.vercel.app/?u=' + encodeURIComponent(val);
+        }
+        if (type === 'WhatsApp') {
+          if (/^https?:\/\//i.test(val)) return val;
+          return 'https://wa.me/' + val.replace(/[^0-9]/g, '');
+        }
+        if (type === 'UPI') {
+          if (/^upi:\/\//i.test(val)) return val;
+          const [pa, pn] = val.split('|').map(s => s.trim());
+          return 'upi://pay?pa=' + encodeURIComponent(pa || '') + (pn ? '&pn=' + encodeURIComponent(pn) : '');
+        }
+        if (type === 'Phone') return val.startsWith('tel:') ? val : 'tel:' + val;
+        if (type === 'Email') return val.startsWith('mailto:') ? val : 'mailto:' + val;
+        if (type === 'SMS') {
+          const [num, msg] = val.split('|').map(s => s.trim());
+          return 'smsto:' + (num || '') + (msg ? ':' + msg : '');
+        }
+        if (type === 'vCard') {
+          const [fn, tel, email] = val.split('|').map(s => s.trim());
+          return ['BEGIN:VCARD','VERSION:3.0', fn ? 'FN:' + fn : '', tel ? 'TEL:' + tel : '', email ? 'EMAIL:' + email : '', 'END:VCARD'].filter(Boolean).join('\n');
+        }
+        if (type === 'Wi-Fi') {
+          const [ssid, pass, enc] = val.split('|').map(s => s.trim());
+          return `WIFI:T:${enc || 'WPA'};S:${ssid || ''};P:${pass || ''};;`;
+        }
+        if (['URL', 'Location', 'PDF', 'Social', 'App', 'Catalogue', 'Invoice'].includes(type)) {
+          return /^https?:\/\//i.test(val) ? val : 'https://' + val;
+        }
+        return val;
+      }
 
-  moreBtn.addEventListener('click', () => {
-    const isOpen = morePanel.classList.toggle('open');
-    moreBtn.textContent = isOpen ? 'Less ▴' : 'More ▾';
-  });
+      function renderQr() {
+        const payload = buildPayload(currentType, inputEl.value);
+        payloadEl.textContent = payload;
+        qrBox.innerHTML = '';
+        if (typeof QRCode === 'undefined') return;
+        new QRCode(qrBox, { text: payload, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M });
+      }
 
-  document.querySelectorAll('.qr-btn[data-type]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.qr-btn[data-type]').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const type = btn.dataset.type;
-      labelEl.textContent = type + ' Content / Link';
-      inputEl.placeholder = placeholders[type] || ('Enter ' + type + ' link or details...');
-    });
-  });
-</script>
+      moreBtn.addEventListener('click', () => {
+        const open = morePanel.classList.toggle('open');
+        moreBtn.setAttribute('aria-expanded', String(open));
+        moreBtn.textContent = open ? 'Less ▴' : 'More ▾';
+      });
 
+      document.querySelectorAll('.qr-btn[data-type]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.qr-btn[data-type]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentType = btn.dataset.type;
+          const cfg = config[currentType] || { label: currentType, placeholder: '' };
+          labelEl.textContent = cfg.label;
+          inputEl.placeholder = cfg.placeholder;
+          renderQr();
+        });
+      });
+
+      inputEl.addEventListener('input', renderQr);
+
+      document.getElementById('downloadQrBtn').addEventListener('click', () => {
+        const canvas = qrBox.querySelector('canvas');
+        const img = qrBox.querySelector('img');
+        const src = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+        if (!src) return;
+        const a = document.createElement('a');
+        a.href = src;
+        a.download = currentType.toLowerCase() + '-qr.png';
+        a.click();
+      });
+
+      window.addEventListener('load', renderQr);
+    })();
+  </script>
 </body>
 </html>
