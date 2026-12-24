@@ -3,228 +3,230 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuickDoc Studio — QR &amp; Profile Hub</title>
-  <meta name="description" content="Editorial QR code studio with 8 core types, More drawer, reliable scannable PNG/JPG/PDF export, FAQ, privacy policy, terms, and contact." />
+  <title>MQ QR Studio — QR Code Generator</title>
+  <meta name="description" content="Create custom QR codes with frames, shapes, logo upload, error correction levels, and PNG/JPG/PDF export." />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #121826;
-      --surface-2: #182032;
-      --ink: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #f59e0b;
-      --accent-ink: #111827;
-      --line: rgba(255, 255, 255, 0.1);
+      --blue: #1d4ed8;
+      --blue-dark: #1e3a8a;
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --line: #e2e8f0;
+      --ink: #0f172a;
+      --muted: #64748b;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: radial-gradient(circle at top right, #1e293b 0%, var(--bg) 55%);
+      background: var(--bg);
       color: var(--ink);
-      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
-      line-height: 1.65;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
     }
-    a { color: var(--accent); text-decoration: none; }
+    a { color: var(--blue); text-decoration: none; }
     a:hover { text-decoration: underline; }
 
-    .nav {
+    .topbar {
       position: sticky;
       top: 0;
-      z-index: 50;
-      backdrop-filter: blur(12px);
-      background: rgba(11, 15, 23, 0.85);
+      z-index: 40;
+      background: #ffffff;
       border-bottom: 1px solid var(--line);
     }
-    .nav-inner {
-      max-width: 1200px;
+    .topbar-inner {
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 14px 22px;
+      padding: 12px 20px;
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
-      gap: 14px;
+      justify-content: space-between;
+      gap: 12px;
     }
-    .logo {
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      font-size: 1.05rem;
+    .brand {
       display: flex;
       align-items: center;
       gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--ink);
     }
-    .logo-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
-    }
-    .nav-links { display: flex; flex-wrap: wrap; gap: 18px; font-size: 0.9rem; }
-    .nav-links a { color: var(--ink); opacity: 0.85; }
-    .nav-links a:hover { opacity: 1; color: var(--accent); text-decoration: none; }
-
-    .container { max-width: 1200px; margin: 0 auto; padding: 28px 22px 60px; }
-
-    .hero {
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--blue);
+      color: #fff;
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 28px;
-      align-items: stretch;
-      margin-bottom: 36px;
+      place-items: center;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      font-size: 0.85rem;
     }
-    @media (max-width: 920px) { .hero { grid-template-columns: 1fr; } }
+    .nav { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.9rem; font-weight: 600; }
 
-    .panel {
-      background: var(--surface);
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+
+    .ad-slot {
+      background: #eef2ff;
+      border: 1px dashed #93c5fd;
+      border-radius: 12px;
+      padding: 12px 16px;
+      text-align: center;
+      color: #1e40af;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .studio {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 880px) { .studio { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 26px;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
     }
-    .eyebrow {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
-      color: var(--accent);
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-    h1 { margin: 0 0 10px; font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.15; }
-    .lead { color: var(--muted); margin: 0 0 22px; font-size: 0.96rem; }
 
-    .type-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .step-btn {
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .step-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .label-sm { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip {
-      padding: 9px 14px;
+      padding: 8px 13px;
       border-radius: 999px;
       border: 1px solid var(--line);
-      background: var(--surface-2);
+      background: #fff;
       color: var(--ink);
       font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.15s;
     }
-    .chip:hover { border-color: var(--accent); }
-    .chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-    .chip.more { background: transparent; border-style: dashed; color: var(--accent); }
-
-    .drawer {
-      display: none;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--line);
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .chip.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .chip.more { background: #eff6ff; color: var(--blue); border-color: #bfdbfe; }
+    .drawer { display: none; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
     .drawer.open { display: flex; }
 
-    .field { margin-top: 18px; }
-    label { display: block; font-size: 0.84rem; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
-    textarea {
+    .field { margin-top: 14px; }
+    label.field-label { display: block; font-size: 0.86rem; font-weight: 700; margin-bottom: 6px; }
+    textarea, input[type="text"], select {
       width: 100%;
-      min-height: 104px;
-      padding: 13px 14px;
-      border-radius: 14px;
+      padding: 10px 12px;
       border: 1px solid var(--line);
-      background: var(--bg);
-      color: var(--ink);
-      font-size: 0.95rem;
-      resize: vertical;
+      border-radius: 10px;
+      font-size: 0.94rem;
       outline: none;
+      background: #fff;
+      color: var(--ink);
     }
-    textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 90px; resize: vertical; }
 
-    .stage {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      text-align: center;
-      gap: 16px;
+    .design-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .d-tab {
+      padding: 9px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
     }
-    #qrcode {
-      background: #ffffff;
-      padding: 20px;
-      border-radius: 18px;
-      min-width: 260px;
-      min-height: 260px;
+    .d-tab.active { border-color: var(--blue); color: var(--blue); background: #eff6ff; }
+    .d-panel { display: none; }
+    .d-panel.active { display: block; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+    .color-box { display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 0.86rem; }
+
+    .preview-card { text-align: center; }
+    .qr-frame {
+      display: inline-block;
+      background: #fff;
+      border: 2px solid #0f172a;
+      border-radius: 16px;
+      padding: 14px;
+      margin: 10px auto 12px;
+    }
+    .qr-frame.rounded { border-radius: 28px; }
+    .qr-frame.none { border: none; padding: 8px; }
+    .frame-badge {
+      background: #0f172a;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 6px 14px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .frame-badge.show { display: block; }
+    #qrCanvasWrap {
+      background: #fff;
+      padding: 14px;
       display: grid;
       place-items: center;
+      min-width: 240px;
+      min-height: 240px;
     }
-    #qrcode canvas, #qrcode img {
-      max-width: 220px;
-      max-height: 220px;
-      height: auto;
-      display: block;
-    }
-    .payload {
-      width: 100%;
-      background: var(--bg);
+    #qrCanvasWrap canvas, #qrCanvasWrap img { max-width: 210px; height: auto; display: block; }
+
+    .payload-box {
+      background: #f8fafc;
       border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px 12px;
+      border-radius: 10px;
+      padding: 8px 10px;
       font-size: 0.78rem;
       color: var(--muted);
       word-break: break-all;
       text-align: left;
+      margin-bottom: 12px;
     }
-    .export-grid {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    .btn-amber {
-      width: 100%;
+    .dl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .btn-dl {
       padding: 11px 10px;
-      border: none;
-      border-radius: 12px;
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-weight: 800;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-    .btn-sub {
-      width: 100%;
-      padding: 11px 10px;
-      border-radius: 12px;
-      border: 1px solid var(--line);
-      background: var(--surface-2);
-      color: var(--ink);
+      border-radius: 10px;
+      border: 1px solid var(--blue);
+      background: #fff;
+      color: var(--blue);
       font-weight: 700;
-      font-size: 0.88rem;
       cursor: pointer;
     }
-    .btn-sub:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-dl.primary { background: var(--blue); color: #fff; }
 
-    .sections {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-      margin-bottom: 24px;
-    }
-    @media (max-width: 920px) { .sections { grid-template-columns: 1fr; } }
-    h2 { margin: 0 0 12px; font-size: 1.15rem; }
-
-    details {
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 11px 14px;
-      margin-bottom: 10px;
-    }
-    summary { cursor: pointer; font-weight: 700; font-size: 0.92rem; }
-    details p { margin: 8px 0 0; color: var(--muted); font-size: 0.88rem; }
+    .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 880px) { .info-grid { grid-template-columns: 1fr; } }
+    h2 { margin: 0 0 10px; font-size: 1.1rem; color: var(--blue-dark); }
+    details { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: #f8fafc; }
+    summary { font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+    details p { margin: 6px 0 0; font-size: 0.86rem; color: var(--muted); }
 
     footer {
-      border-top: 1px solid var(--line);
-      padding-top: 22px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 20px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       font-size: 0.88rem;
       color: var(--muted);
     }
@@ -232,7 +234,7 @@
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.7);
+      background: rgba(15, 23, 42, 0.55);
       display: none;
       align-items: center;
       justify-content: center;
@@ -240,169 +242,219 @@
       z-index: 100;
     }
     .modal-bg.open { display: flex; }
-    .modal-box {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 24px;
-      max-width: 560px;
-      width: 100%;
-    }
-    .btn-ghost {
-      padding: 8px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      background: var(--surface-2);
-      color: var(--ink);
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .modal-box { background: #fff; border-radius: 14px; padding: 22px; max-width: 540px; width: 100%; }
   </style>
 </head>
 <body>
-  <header class="nav">
-    <div class="nav-inner">
-      <div class="logo"><span class="logo-dot"></span>QUICKDOC STUDIO</div>
-      <nav class="nav-links">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-logo">MQ</span>
+        <span>MQ QR Studio</span>
+      </div>
+      <nav class="nav">
         <a href="#guide">Guide</a>
         <a href="#faq">FAQ</a>
         <a href="#contact">Contact</a>
-        <a href="#privacy" data-doc="privacy">Privacy Policy</a>
-        <a href="#terms" data-doc="terms">Terms</a>
+        <a href="#privacy" data-legal="privacy">Privacy Policy</a>
+        <a href="#terms" data-legal="terms">Terms</a>
       </nav>
     </div>
   </header>
 
   <main class="container">
-    <section class="hero">
-      <div class="panel">
-        <div class="eyebrow">QR &amp; Identity Studio</div>
-        <h1>Build clean QR codes without clutter.</h1>
-        <p class="lead">Eight essential formats up front, extra formats tucked inside <strong>More</strong>, and reliable PNG, JPG, and PDF export.</p>
+    <!-- Google AdSense Header Slot (Insert ins.adsbygoogle after approval) -->
+    <div class="ad-slot" id="adsense-top">Google AdSense Banner Slot (728x90 / Responsive)</div>
 
-        <div class="type-row" id="coreChips">
-          <button type="button" class="chip active" data-type="URL">URL</button>
-          <button type="button" class="chip" data-type="Profile">Profile</button>
-          <button type="button" class="chip" data-type="vCard">vCard</button>
-          <button type="button" class="chip" data-type="WhatsApp">WhatsApp</button>
-          <button type="button" class="chip" data-type="UPI">UPI Payment</button>
-          <button type="button" class="chip" data-type="Location">Location</button>
-          <button type="button" class="chip" data-type="PDF">PDF / File</button>
-          <button type="button" class="chip" data-type="Event">Event</button>
-          <button type="button" class="chip more" id="moreBtn" aria-expanded="false">More ▾</button>
+    <section class="studio">
+      <div class="card">
+        <div class="steps">
+          <button type="button" class="step-btn active" id="stepContentBtn">1. Content</button>
+          <button type="button" class="step-btn" id="stepDesignBtn">2. Design</button>
         </div>
 
-        <div class="drawer" id="moreDrawer">
-          <button type="button" class="chip" data-type="Text">Text</button>
-          <button type="button" class="chip" data-type="Wi-Fi">Wi-Fi</button>
-          <button type="button" class="chip" data-type="Email">Email</button>
-          <button type="button" class="chip" data-type="SMS">SMS</button>
-          <button type="button" class="chip" data-type="Phone">Phone</button>
-          <button type="button" class="chip" data-type="Social">Social Media</button>
-          <button type="button" class="chip" data-type="App">App Link</button>
-          <button type="button" class="chip" data-type="Catalogue">Catalogue</button>
-          <button type="button" class="chip" data-type="Invoice">Invoice</button>
+        <div id="contentSection">
+          <div class="label-sm">Select QR Code Type</div>
+          <div class="chips" id="coreChips">
+            <button type="button" class="chip active" data-type="URL">URL</button>
+            <button type="button" class="chip" data-type="Profile">Profile</button>
+            <button type="button" class="chip" data-type="vCard">vCard</button>
+            <button type="button" class="chip" data-type="WhatsApp">WhatsApp</button>
+            <button type="button" class="chip" data-type="UPI">UPI Payment</button>
+            <button type="button" class="chip" data-type="Location">Location</button>
+            <button type="button" class="chip" data-type="PDF">PDF / File</button>
+            <button type="button" class="chip" data-type="Event">Event</button>
+            <button type="button" class="chip more" id="moreBtn" aria-expanded="false">More ▾</button>
+          </div>
+
+          <div class="drawer" id="moreDrawer">
+            <button type="button" class="chip" data-type="Text">Text</button>
+            <button type="button" class="chip" data-type="Wi-Fi">Wi-Fi</button>
+            <button type="button" class="chip" data-type="Email">Email</button>
+            <button type="button" class="chip" data-type="SMS">SMS</button>
+            <button type="button" class="chip" data-type="Phone">Phone</button>
+            <button type="button" class="chip" data-type="Social">Social Media</button>
+            <button type="button" class="chip" data-type="App">App Link</button>
+            <button type="button" class="chip" data-type="Catalogue">Catalogue</button>
+            <button type="button" class="chip" data-type="Invoice">Invoice</button>
+          </div>
+
+          <div class="field">
+            <label class="field-label" id="inputLabel" for="qrInput">URL Content / Link</label>
+            <textarea id="qrInput" placeholder="https://example.com"></textarea>
+          </div>
         </div>
 
-        <div class="field">
-          <label id="inputLabel" for="qrInput">URL Content / Link</label>
-          <textarea id="qrInput" placeholder="https://example.com"></textarea>
+        <div id="designSection" style="display:none;">
+          <div class="design-tabs">
+            <button type="button" class="d-tab active" data-dtab="frame">Frame</button>
+            <button type="button" class="d-tab" data-dtab="shape">Shape</button>
+            <button type="button" class="d-tab" data-dtab="logo">Logo</button>
+            <button type="button" class="d-tab" data-dtab="level">Level</button>
+          </div>
+
+          <div class="d-panel active" id="d-frame">
+            <label class="field-label" for="frameStyle">Frame Style</label>
+            <select id="frameStyle">
+              <option value="badge">Top Badge + Border</option>
+              <option value="rounded">Rounded Card</option>
+              <option value="none">Clean Quiet Zone</option>
+            </select>
+            <div class="field">
+              <label class="field-label" for="frameText">Frame Text</label>
+              <input type="text" id="frameText" value="Scan me!" />
+            </div>
+          </div>
+
+          <div class="d-panel" id="d-shape">
+            <div class="row-2">
+              <div class="color-box"><span>QR Color</span><input type="color" id="qrDark" value="#0f172a" /></div>
+              <div class="color-box"><span>Background</span><input type="color" id="qrLight" value="#ffffff" /></div>
+            </div>
+          </div>
+
+          <div class="d-panel" id="d-logo">
+            <label class="field-label" for="logoUpload">Center Logo (PNG / JPG)</label>
+            <input type="file" id="logoUpload" accept="image/png,image/jpeg" />
+            <p style="font-size:0.82rem;color:var(--muted);margin:8px 0 0;">Tip: Use Error Level M or H when adding a center logo so cameras still scan reliably.</p>
+          </div>
+
+          <div class="d-panel" id="d-level">
+            <label class="field-label" for="qrLevel">Error Correction Level</label>
+            <select id="qrLevel">
+              <option value="M" selected>Level M (15% — Recommended)</option>
+              <option value="L">Level L (7% — Lowest density)</option>
+              <option value="H">Level H (30% — Logo safe)</option>
+            </select>
+          </div>
         </div>
       </div>
 
-      <aside class="panel stage">
-        <div class="eyebrow" style="margin:0;">Live Output</div>
-        <div id="qrcode"></div>
-        <div class="payload" id="payloadText">https://myquickdoc.vercel.app</div>
-        <div class="export-grid">
-          <button type="button" class="btn-amber" id="downloadPngBtn">PNG</button>
-          <button type="button" class="btn-sub" id="downloadJpgBtn">JPG</button>
-          <button type="button" class="btn-sub" id="downloadPdfBtn">PDF</button>
+      <aside class="card preview-card">
+        <div class="label-sm">Live Preview</div>
+        <div class="qr-frame" id="qrFrame">
+          <div class="frame-badge show" id="frameBadge">Scan me!</div>
+          <div id="qrCanvasWrap"></div>
+        </div>
+        <div class="payload-box" id="payloadText">https://example.com</div>
+        <div class="dl-grid">
+          <button type="button" class="btn-dl primary" id="dlPng">PNG</button>
+          <button type="button" class="btn-dl" id="dlJpg">JPG</button>
+          <button type="button" class="btn-dl" id="dlPdf">PDF</button>
         </div>
       </aside>
     </section>
 
-    <section class="sections">
-      <article class="panel" id="guide">
-        <div class="eyebrow">Usage Guide</div>
-        <h2>How to Publish Clean QR Codes</h2>
-        <p style="color:var(--muted);font-size:0.9rem;">Use <strong>Profile</strong> for directory pages, <strong>UPI Payment</strong> for studio checkouts, and <strong>PDF / File</strong> for portfolios or catalogues. Keep white quiet-zone padding intact when scanning or printing.</p>
-      </article>
+    <!-- Google AdSense Mid-Page Slot -->
+    <div class="ad-slot" id="adsense-mid">Google AdSense In-Article Slot</div>
 
-      <article class="panel" id="faq">
-        <div class="eyebrow">Q&amp;A</div>
-        <h2>Frequently Asked Questions</h2>
+    <section class="info-grid">
+      <article class="card" id="guide">
+        <h2>How to Create a QR Code</h2>
+        <p style="font-size:0.9rem;color:var(--muted);">Choose one of the 8 core types (or open <strong>More ▾</strong>), enter your link or details, customize frame/level, and export PNG, JPG, or A4 PDF with quiet-zone padding.</p>
+      </article>
+      <article class="card" id="faq">
+        <h2>FAQ</h2>
         <details open>
-          <summary>Which download formats are supported?</summary>
-          <p>You can export QR codes as <strong>PNG</strong>, <strong>JPG</strong> (with white border), and print-ready <strong>PDF</strong>.</p>
+          <summary>Why are PNG, JPG, and PDF included?</summary>
+          <p>PNG/JPG work for screens and social posts; PDF is ready for A4 printing.</p>
         </details>
         <details>
-          <summary>Where are extra QR types?</summary>
-          <p>Click <strong>More ▾</strong> to reveal Wi-Fi, SMS, Social Media, Catalogue, and Invoice.</p>
+          <summary>Are QR codes generated locally?</summary>
+          <p>Yes, encoding runs directly in your browser.</p>
         </details>
       </article>
-
-      <article class="panel" id="contact">
-        <div class="eyebrow">Support</div>
-        <h2>Contact &amp; Removal</h2>
-        <p style="color:var(--muted);font-size:0.9rem;">For corrections, partnerships, or takedown requests, email <a href="mailto:myquickdoc6@gmail.com?subject=QuickDoc%20Inquiry">myquickdoc6@gmail.com</a>.</p>
+      <article class="card" id="contact">
+        <h2>Contact &amp; Support</h2>
+        <p style="font-size:0.9rem;color:var(--muted);">Email: <a href="mailto:myquickdoc6@gmail.com">myquickdoc6@gmail.com</a></p>
       </article>
     </section>
 
     <footer>
-      <div>QuickDoc Studio — Client-side QR generator &amp; directory companion.</div>
-      <div style="display:flex;gap:16px;flex-wrap:wrap;">
-        <a href="#privacy" data-doc="privacy">Privacy Policy</a>
-        <a href="#terms" data-doc="terms">Terms &amp; Conditions</a>
-        <a href="mailto:myquickdoc6@gmail.com?subject=Removal%20Request">Report / Removal</a>
+      <div>MQ QR Studio — myquickdoc6@gmail.com</div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;">
+        <a href="#privacy" data-legal="privacy">Privacy Policy</a>
+        <a href="#terms" data-legal="terms">Terms &amp; Conditions</a>
       </div>
     </footer>
   </main>
 
-  <div class="modal-bg" id="docModal" role="dialog" aria-modal="true">
+  <div class="modal-bg" id="legalModal">
     <div class="modal-box">
-      <h2 id="docTitle">Notice</h2>
-      <div id="docBody" style="color:var(--muted);font-size:0.92rem;"></div>
-      <div style="margin-top:18px;text-align:right;">
-        <button type="button" class="btn-ghost" id="closeDocBtn">Close</button>
-      </div>
+      <h2 id="legalTitle">Policy</h2>
+      <p id="legalText" style="color:var(--muted);font-size:0.92rem;"></p>
+      <button type="button" class="btn-dl primary" id="closeLegal">Close</button>
     </div>
   </div>
 
   <script>
     (function () {
+      let currentType = 'URL';
+      let logoDataUrl = '';
+
+      const stepContentBtn = document.getElementById('stepContentBtn');
+      const stepDesignBtn = document.getElementById('stepDesignBtn');
+      const contentSection = document.getElementById('contentSection');
+      const designSection = document.getElementById('designSection');
+
       const moreBtn = document.getElementById('moreBtn');
       const moreDrawer = document.getElementById('moreDrawer');
       const inputLabel = document.getElementById('inputLabel');
       const qrInput = document.getElementById('qrInput');
       const payloadText = document.getElementById('payloadText');
-      const qrBox = document.getElementById('qrcode');
+      const qrWrap = document.getElementById('qrCanvasWrap');
 
-      let currentType = 'URL';
+      const frameStyle = document.getElementById('frameStyle');
+      const frameText = document.getElementById('frameText');
+      const qrFrame = document.getElementById('qrFrame');
+      const frameBadge = document.getElementById('frameBadge');
+      const qrDark = document.getElementById('qrDark');
+      const qrLight = document.getElementById('qrLight');
+      const qrLevel = document.getElementById('qrLevel');
 
       const meta = {
-        URL: { label: 'URL Content / Link', ph: 'https://myquickdoc.vercel.app' },
-        Profile: { label: 'Profile Slug or URL', ph: 'your-slug or https://myquickdoc.vercel.app/?u=your-slug' },
-        vCard: { label: 'Name | Phone | Email', ph: 'Full Name | +919876543210 | name@example.com' },
-        WhatsApp: { label: 'WhatsApp Number or URL', ph: '919876543210' },
-        UPI: { label: 'UPI ID | Payee Name', ph: 'name@bank | Studio Name' },
-        Location: { label: 'Maps URL or Coordinates', ph: 'https://maps.google.com/?q=Chennai' },
-        PDF: { label: 'PDF / File URL', ph: 'https://example.com/catalogue.pdf' },
-        Event: { label: 'Event Title | Date | Venue', ph: 'Exhibition | Oct 15 | Chennai' },
+        URL: { label: 'URL Content / Link', ph: 'https://example.com' },
+        Profile: { label: 'Profile Slug or URL', ph: 'your-name or https://myquickdoc.vercel.app/?u=your-name' },
+        vCard: { label: 'Name | Phone | Email', ph: 'Name | +919876543210 | mail@example.com' },
+        WhatsApp: { label: 'WhatsApp Number', ph: '919876543210' },
+        UPI: { label: 'UPI ID | Name', ph: 'name@bank | Store Name' },
+        Location: { label: 'Google Maps Link', ph: 'https://maps.google.com/?q=Chennai' },
+        PDF: { label: 'PDF / File URL', ph: 'https://example.com/file.pdf' },
+        Event: { label: 'Event Details', ph: 'Exhibition | Date | Venue' },
         Text: { label: 'Plain Text', ph: 'Enter text...' },
-        'Wi-Fi': { label: 'SSID | Password | WPA/WEP', ph: 'Network | password | WPA' },
+        'Wi-Fi': { label: 'SSID | Password | WPA', ph: 'Network | password | WPA' },
         Email: { label: 'Email Address', ph: 'name@example.com' },
         SMS: { label: 'Phone | Message', ph: '+919876543210 | Hello' },
         Phone: { label: 'Phone Number', ph: '+919876543210' },
         Social: { label: 'Social Profile URL', ph: 'https://instagram.com/username' },
-        App: { label: 'App Store / Play Store URL', ph: 'https://play.google.com/store/apps/...' },
+        App: { label: 'App Store URL', ph: 'https://play.google.com/store/apps/...' },
         Catalogue: { label: 'Catalogue URL', ph: 'https://example.com/catalogue.pdf' },
-        Invoice: { label: 'Invoice URL or ID', ph: 'https://example.com/invoice/001' }
+        Invoice: { label: 'Invoice URL', ph: 'https://example.com/invoice/01' }
       };
 
       function buildPayload(type, raw) {
         const val = (raw || '').trim();
-        if (!val) return 'https://myquickdoc.vercel.app';
+        if (!val) return 'https://example.com';
         if (type === 'Profile') return /^https?:\/\//i.test(val) ? val : 'https://myquickdoc.vercel.app/?u=' + encodeURIComponent(val);
         if (type === 'WhatsApp') return /^https?:\/\//i.test(val) ? val : 'https://wa.me/' + val.replace(/[^0-9]/g, '');
         if (type === 'UPI') {
@@ -430,46 +482,89 @@
         return val;
       }
 
-      function drawQr() {
+      function applyFrame() {
+        const mode = frameStyle.value;
+        qrFrame.className = 'qr-frame ' + (mode === 'rounded' ? 'rounded' : mode === 'none' ? 'none' : '');
+        const txt = (frameText.value || '').trim();
+        frameBadge.textContent = txt;
+        frameBadge.classList.toggle('show', mode === 'badge' && Boolean(txt));
+      }
+
+      function renderQR() {
+        applyFrame();
         const payload = buildPayload(currentType, qrInput.value);
         payloadText.textContent = payload;
-        qrBox.innerHTML = '';
-        if (typeof QRCode === 'undefined') {
-          payloadText.textContent = 'QR library failed to load. Check internet/CDN.';
-          return;
-        }
-        new QRCode(qrBox, {
+        qrWrap.innerHTML = '';
+        if (typeof QRCode === 'undefined') return;
+        const levelMap = { L: QRCode.CorrectLevel.L, M: QRCode.CorrectLevel.M, H: QRCode.CorrectLevel.H };
+        new QRCode(qrWrap, {
           text: payload,
           width: 320,
           height: 320,
-          correctLevel: QRCode.CorrectLevel.M
+          colorDark: qrDark.value,
+          colorLight: qrLight.value,
+          correctLevel: levelMap[qrLevel.value] || QRCode.CorrectLevel.M
         });
+        if (logoDataUrl) {
+          setTimeout(() => {
+            const c = qrWrap.querySelector('canvas');
+            if (!c) return;
+            const ctx = c.getContext('2d');
+            const img = new Image();
+            img.onload = () => {
+              const s = Math.round(c.width * 0.18);
+              const x = Math.round((c.width - s) / 2);
+              const y = Math.round((c.height - s) / 2);
+              ctx.fillStyle = qrLight.value;
+              ctx.fillRect(x - 6, y - 6, s + 12, s + 12);
+              ctx.drawImage(img, x, y, s, s);
+            };
+            img.src = logoDataUrl;
+          }, 40);
+        }
       }
 
-      function getQrCanvasWithPadding(padding = 36) {
-        const srcCanvas = qrBox.querySelector('canvas');
-        const srcImg = qrBox.querySelector('img');
-        const baseSize = srcCanvas && srcCanvas.width > 0 ? srcCanvas.width : 320;
+      function getExportCanvas(pad = 36) {
+        const src = qrWrap.querySelector('canvas');
+        const size = (src ? src.width : 320) + pad * 2;
         const out = document.createElement('canvas');
-        out.width = baseSize + padding * 2;
-        out.height = baseSize + padding * 2;
+        out.width = size;
+        out.height = size;
         const ctx = out.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, out.width, out.height);
-        if (srcCanvas && srcCanvas.width > 0) {
-          ctx.drawImage(srcCanvas, padding, padding, baseSize, baseSize);
-        } else if (srcImg && srcImg.complete && srcImg.naturalWidth > 0) {
-          ctx.drawImage(srcImg, padding, padding, baseSize, baseSize);
-        }
+        ctx.fillStyle = qrLight.value || '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+        if (src) ctx.drawImage(src, pad, pad, size - pad * 2, size - pad * 2);
         return out;
       }
 
-      function triggerDownload(href, filename) {
+      function saveDataUrl(url, name) {
         const a = document.createElement('a');
-        a.href = href;
-        a.download = filename;
+        a.href = url;
+        a.download = name;
         a.click();
       }
+
+      stepContentBtn.addEventListener('click', () => {
+        stepContentBtn.classList.add('active');
+        stepDesignBtn.classList.remove('active');
+        contentSection.style.display = 'block';
+        designSection.style.display = 'none';
+      });
+      stepDesignBtn.addEventListener('click', () => {
+        stepDesignBtn.classList.add('active');
+        stepContentBtn.classList.remove('active');
+        contentSection.style.display = 'none';
+        designSection.style.display = 'block';
+      });
+
+      document.querySelectorAll('.d-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.d-tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.d-panel').forEach(p => p.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById('d-' + tab.dataset.dtab).classList.add('active');
+        });
+      });
 
       moreBtn.addEventListener('click', () => {
         const open = moreDrawer.classList.toggle('open');
@@ -485,60 +580,53 @@
           const m = meta[currentType] || { label: currentType, ph: '' };
           inputLabel.textContent = m.label;
           qrInput.placeholder = m.ph;
-          drawQr();
+          renderQR();
         });
       });
 
-      qrInput.addEventListener('input', drawQr);
+      [qrInput, frameStyle, frameText, qrDark, qrLight, qrLevel].forEach(el => el.addEventListener('input', renderQR));
 
-      document.getElementById('downloadPngBtn').addEventListener('click', () => {
-        const canvas = getQrCanvasWithPadding(36);
-        triggerDownload(canvas.toDataURL('image/png'), currentType.toLowerCase() + '-qr.png');
+      document.getElementById('logoUpload').addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) { logoDataUrl = ''; renderQR(); return; }
+        const r = new FileReader();
+        r.onload = () => { logoDataUrl = String(r.result || ''); renderQR(); };
+        r.readAsDataURL(f);
       });
 
-      document.getElementById('downloadJpgBtn').addEventListener('click', () => {
-        const canvas = getQrCanvasWithPadding(36);
-        triggerDownload(canvas.toDataURL('image/jpeg', 0.95), currentType.toLowerCase() + '-qr.jpg');
-      });
-
-      document.getElementById('downloadPdfBtn').addEventListener('click', () => {
-        const canvas = getQrCanvasWithPadding(36);
-        const imgData = canvas.toDataURL('image/png');
+      document.getElementById('dlPng').addEventListener('click', () => saveDataUrl(getExportCanvas().toDataURL('image/png'), currentType.toLowerCase() + '-qr.png'));
+      document.getElementById('dlJpg').addEventListener('click', () => saveDataUrl(getExportCanvas().toDataURL('image/jpeg', 0.95), currentType.toLowerCase() + '-qr.jpg'));
+      document.getElementById('dlPdf').addEventListener('click', () => {
+        const img = getExportCanvas().toDataURL('image/png');
         if (window.jspdf && window.jspdf.jsPDF) {
           const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
           doc.setFontSize(16);
-          doc.text('QuickDoc Studio — ' + currentType + ' QR Code', 48, 64);
-          doc.addImage(imgData, 'PNG', 48, 90, 240, 240);
+          doc.text('MQ QR Studio — ' + currentType, 48, 64);
+          doc.addImage(img, 'PNG', 48, 90, 240, 240);
           doc.setFontSize(10);
           doc.text(payloadText.textContent || '', 48, 356, { maxWidth: 500 });
           doc.save(currentType.toLowerCase() + '-qr.pdf');
         } else {
-          triggerDownload(imgData, currentType.toLowerCase() + '-qr.png');
+          saveDataUrl(img, currentType.toLowerCase() + '-qr.png');
         }
       });
 
-      const docModal = document.getElementById('docModal');
-      const docTitle = document.getElementById('docTitle');
-      const docBody = document.getElementById('docBody');
-
-      function openDoc(kind) {
-        if (kind === 'privacy') {
-          docTitle.textContent = 'Privacy Policy';
-          docBody.innerHTML = '<p>QR encoding runs locally in your browser. Advertising partners (if enabled later) may use cookies under their own policies. Contact myquickdoc6@gmail.com for removal requests.</p>';
-        } else {
-          docTitle.textContent = 'Terms & Conditions';
-          docBody.innerHTML = '<p>You are responsible for the accuracy and legality of any link, payment ID, or contact data encoded in generated QR codes.</p>';
-        }
-        docModal.classList.add('open');
-      }
-
-      document.querySelectorAll('[data-doc]').forEach(el => {
-        el.addEventListener('click', e => { e.preventDefault(); openDoc(el.dataset.doc); });
+      const legalModal = document.getElementById('legalModal');
+      document.querySelectorAll('[data-legal]').forEach(a => {
+        a.addEventListener('click', e => {
+          e.preventDefault();
+          const isPriv = a.dataset.legal === 'privacy';
+          document.getElementById('legalTitle').textContent = isPriv ? 'Privacy Policy' : 'Terms & Conditions';
+          document.getElementById('legalText').textContent = isPriv
+            ? 'QR encoding runs in your browser. AdSense (once active) may use cookies. Contact myquickdoc6@gmail.com for requests.'
+            : 'You are responsible for the accuracy and legality of data encoded in generated QR codes.';
+          legalModal.classList.add('open');
+        });
       });
-      document.getElementById('closeDocBtn').addEventListener('click', () => docModal.classList.remove('open'));
-      docModal.addEventListener('click', e => { if (e.target === docModal) docModal.classList.remove('open'); });
+      document.getElementById('closeLegal').addEventListener('click', () => legalModal.classList.remove('open'));
+      legalModal.addEventListener('click', e => { if (e.target === legalModal) legalModal.classList.remove('open'); });
 
-      window.addEventListener('load', drawQr);
+      window.addEventListener('load', renderQR);
     })();
   </script>
 </body>
